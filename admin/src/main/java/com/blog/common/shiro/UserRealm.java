@@ -94,7 +94,7 @@ public class UserRealm extends AuthorizingRealm {
             throw new ServiceException("账号已被冻结,请联系管理员!");
         }
         log.info("===================结束登录认证===================");
-        return new SimpleAuthenticationInfo(null, token, getName());
+        return new SimpleAuthenticationInfo(userEntity, token, getName());
     }
 
 }
