@@ -68,8 +68,8 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
     @Override
     public void register(RegisterDTO registerDTO) {
         String email = registerDTO.getEmail();
-        String password = registerDTO.getPassword();
-        String username = registerDTO.getUsername();
+        String password = registerDTO.getPassWord();
+        String username = registerDTO.getUserName();
         String emailCode = registerDTO.getEmailCode();
         if (StrUtil.isEmpty(email) || StrUtil.isEmpty(password) || StrUtil.isEmpty(username) || StrUtil.isEmpty(emailCode)) {
             throw new ServiceException("缺少请求参数");
