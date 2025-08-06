@@ -1,0 +1,182 @@
+package com.blog.modules.service.impl;
+
+import cn.hutool.core.lang.Validator;
+import cn.hutool.core.util.RandomUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.crypto.SecureUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.blog.modules.adminDTO.LoginDTO;
+import com.blog.modules.adminDTO.RegisterDTO;
+import com.blog.modules.adminVO.LoginVO;
+import com.blog.modules.entity.AdminRecordEntity;
+import com.blog.modules.entity.AdminUserEntity;
+import com.blog.modules.entity.DictEntity;
+import com.blog.modules.entity.MenuEntity;
+import com.blog.modules.mapper.AdminUserMapper;
+import com.blog.modules.service.*;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.blog.enums.AdminUserEnum;
+import com.blog.enums.AdminUserStatus;
+import com.blog.exception.ServiceException;
+import com.blog.utils.*;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import org.apache.shiro.SecurityUtils;
+import org.apache.shiro.subject.Subject;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * <p>
+ * 后管账户 服务实现类
+ * </p>
+ *
+ * @author hwk
+ * @since 2025-08-06
+ */
+@Service
+public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUserEntity> implements AdminUserService {
+
+    @Resource
+    private JedisUtil jedisUtil;
+
+    @Resource
+    private MailService mailService;
+
+    @Resource
+    private AdminUserService adminUserService;
+
+    @Resource
+    private DictService dictService;
+
+    @Resource
+    private UserMenuService userMenuService;
+
+    @Resource
+    private AdminRecordService adminRecordService;
+
+    @Resource
+    private HttpServletRequest request;
+
+    @Value("${spring.profiles.active}")
+    private String active;
+
+
+    @Override
+    public void register(RegisterDTO registerDTO) {
+        String email = registerDTO.getEmail();
+        String password = registerDTO.getPassword();
+        String username = registerDTO.getUsername();
+        String emailCode = registerDTO.getEmailCode();
+        if (StrUtil.isEmpty(email) || StrUtil.isEmpty(password) || StrUtil.isEmpty(username) || StrUtil.isEmpty(emailCode)) {
+            throw new ServiceException("缺少请求参数");
+        }
+        if (!Validator.isEmail(email)) {
+            throw new ServiceException("邮箱格式错误");
+        }
+        if (username.length() > Const.USER_NAME_LENGTH) {
+            throw new ServiceException("用户名长度有误");
+        }
+        if (password.length() > Const.PWD_LENGTH) {
+            throw new ServiceException("密码长度有误");
+        }
+        if (emailCode.length() > Const.EMAIL_CODE_LENGTH) {
+            throw new ServiceException("验证码长度有误");
+        }
+        if (!jedisUtil.exists(RedisKey.REGISTER_CODE + email)) {
+            throw new ServiceException("验证码已过期");
+        }
+        if (!emailCode.equals(jedisUtil.get(RedisKey.REGISTER_CODE + email))) {
+            throw new ServiceException("验证码错误");
+        }
+        long emailCount = this.count(new LambdaQueryWrapper<AdminUserEntity>()
+                .eq(AdminUserEntity::getEmail, email));
+        if (emailCount > 0) {
+            throw new ServiceException("邮箱已存在");
+        }
+        long userNameCount = this.count(new LambdaQueryWrapper<AdminUserEntity>()
+                .eq(AdminUserEntity::getUserName, username));
+        if (userNameCount > 0) {
+            throw new ServiceException("用户名已存在");
+        }
+        String md5Pwd = SecureUtil.md5(password);
+        AdminUserEntity adminUserEntity = new AdminUserEntity();
+        adminUserEntity.setUserName(username);
+        adminUserEntity.setPassWord(md5Pwd);
+        adminUserEntity.setEmail(email);
+        adminUserEntity.setUserType(AdminUserEnum.USER.getValue());
+        adminUserEntity.setUserStatus(AdminUserStatus.SUCCESS.getValue());
+        adminUserEntity.setCreateTime(LocalDateTime.now());
+        adminUserService.save(adminUserEntity);
+    }
+
+    @Override
+    public void sendEmailCode(String email) {
+        if (StrUtil.isEmpty(email)) {
+            throw new ServiceException("邮箱不能为空");
+        }
+        if (!Validator.isEmail(email)) {
+            throw new ServiceException("邮箱格式错误");
+        }
+        String emailCode = RandomUtil.randomNumbers(Const.EMAIL_CODE_LENGTH);
+        jedisUtil.set(RedisKey.REGISTER_CODE + email, emailCode, Const.EMAIL_CODE_EXP);
+        boolean sendMail = mailService.sendMail(email, "注册验证码", "验证码：" + emailCode);
+        if (!sendMail) {
+            throw new ServiceException("发送验证码失败");
+        }
+    }
+
+    @Override
+    public LoginVO login(LoginDTO loginDTO) {
+        String account = loginDTO.getAccount();
+        String password = loginDTO.getPwd();
+        if (StrUtil.isEmpty(account) || StrUtil.isEmpty(password)) {
+            throw new ServiceException("账户或密码不能为空");
+        }
+        AdminUserEntity adminUserEntity = this.getOne(new LambdaQueryWrapper<AdminUserEntity>()
+                .eq(AdminUserEntity::getEmail, account)
+                .or()
+                .eq(AdminUserEntity::getUserName, account));
+        if (adminUserEntity == null) {
+            throw new ServiceException("账号或密码错误");
+        }
+        if (!adminUserEntity.getPassWord().equals(SecureUtil.md5(password))) {
+            throw new ServiceException("账号或密码错误");
+        }
+        Integer userStatus = adminUserEntity.getUserStatus();
+        if (userStatus.equals(AdminUserStatus.ERR.getValue())) {
+            throw new ServiceException("用户被禁用");
+        }
+        DictEntity entity = dictService.getOne(new LambdaQueryWrapper<DictEntity>()
+                .eq(DictEntity::getName, Const.LOGIN_EXPIRE_TIME), false);
+        int loginExpireTime = Const.EXPIRE_TIME.intValue();
+        if (entity != null && StrUtil.isNotBlank(entity.getValue())) {
+            loginExpireTime = Integer.parseInt(entity.getValue());
+        }
+        LocalDateTime now = LocalDateTime.now();
+        Integer adminUserEntityId = adminUserEntity.getId();
+        // 保存登录记录
+        AdminRecordEntity adminRecordEntity = new AdminRecordEntity();
+        adminRecordEntity.setUserId(adminUserEntityId);
+        adminRecordEntity.setIpAddr(request.getRemoteAddr());
+        adminRecordEntity.setLoginTime(now);
+        adminRecordService.save(adminRecordEntity);
+        adminUserEntity.setLastLoginTime(now);
+        Subject subject = SecurityUtils.getSubject();
+        // 获取用户菜单
+        List<MenuEntity> userMenuList = userMenuService.getUserMenuList(adminUserEntityId);
+        String token = JwtUtils.sign(adminUserEntityId.toString(), loginExpireTime);
+        jedisUtil.set(RedisKey.LOGIN_USER_ID + adminUserEntityId, token, loginExpireTime);
+        JWTToken jwtToken = new JWTToken(token);
+        subject.login(jwtToken);
+        LoginVO loginVO = new LoginVO();
+        loginVO.setToken(token);
+        loginVO.setUserName(adminUserEntity.getUserName());
+        loginVO.setMenuList(userMenuList);
+        this.updateById(adminUserEntity);
+        return loginVO;
+    }
+}

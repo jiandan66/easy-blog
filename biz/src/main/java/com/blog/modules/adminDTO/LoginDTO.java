@@ -1,0 +1,21 @@
+package com.blog.modules.adminDTO;
+
+import lombok.Data;
+
+/**
+ * @Description: 登录
+ * @Author: hwk
+ * @Date: 2025-08-05 17:55
+ * @Version: 1.0
+ **/
+@Data
+public class LoginDTO {
+    /**
+     * 账户
+     */
+    private String account;
+    /**
+     * 密码
+     */
+    private String pwd;
+}
