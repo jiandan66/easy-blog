@@ -12,7 +12,7 @@ import java.util.Map;
  * @Date: 2024-07-01 16:48
  * @Version: 1.0
  **/
-public class RestResponse extends HashMap<String, Object> {
+public class RestResponse<T> extends HashMap<String, Object> {
     public RestResponse() {
         put("code", HttpStatusEnum.SUCCESS.getCode());
         put("msg", HttpStatusEnum.SUCCESS.getMsg());

@@ -23,11 +23,12 @@ public class CodeGenerator {
         List<String> tables = new ArrayList<>();
 
 
-        tables.add("blog_admin_record");
-        tables.add("blog_admin_user");
-        tables.add("blog_dict");
-        tables.add("blog_menu");
-        tables.add("blog_user_menu");
+//        tables.add("blog_admin_record");
+//        tables.add("blog_admin_user");
+//        tables.add("blog_dict");
+//        tables.add("blog_menu");
+//        tables.add("blog_user_menu");
+        tables.add("user");
 
         FastAutoGenerator.create("jdbc:mysql://120.27.153.84:3306/easy_blog", "root", "hwk!@#123456")
                 .globalConfig(builder -> {

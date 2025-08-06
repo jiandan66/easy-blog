@@ -33,7 +33,7 @@ public class AdminRecordEntity implements Serializable {
     /**
      * 登录记录id
      */
-    @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id", type = IdType.INPUT)
     private Integer id;
 
     /**
