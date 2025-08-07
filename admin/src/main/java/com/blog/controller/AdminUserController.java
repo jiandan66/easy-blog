@@ -1,7 +1,6 @@
 package com.blog.controller;
 
 
-import cn.hutool.core.util.IdUtil;
 import com.blog.modules.adminDTO.LoginDTO;
 import com.blog.modules.adminDTO.RegisterDTO;
 import com.blog.modules.adminVO.LoginVO;
@@ -98,12 +97,6 @@ public class AdminUserController {
     public RestResponse<?> checkCode(String uuid, String code) {
         adminUserService.checkCode(uuid, code);
         return RestResponse.success();
-    }
-
-
-    public static void main(String[] args) {
-        long id = IdUtil.getSnowflake().nextId();
-        System.out.println(String.valueOf(id).length());
     }
 
 }
