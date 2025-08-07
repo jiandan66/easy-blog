@@ -18,4 +18,8 @@ public class LoginDTO {
      * 密码
      */
     private String pwd;
+    /**
+     * 邮箱验证码
+     */
+    private String emailCode;
 }

@@ -58,6 +58,9 @@ public class ShiroConfig {
         filterMap.put("/user/emailCode", "anon");
         filterMap.put("/user/register", "anon");
         filterMap.put("/user/login", "anon");
+        filterMap.put("/user/emailLogin", "anon");
+        filterMap.put("/user/captcha.jpg", "anon");
+        filterMap.put("/user/checkCode", "anon");
         filterMap.put("/**", "jwt");
         shiroFilter.setFilterChainDefinitionMap(filterMap);
 

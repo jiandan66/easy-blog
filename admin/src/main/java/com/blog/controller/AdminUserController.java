@@ -11,6 +11,7 @@ import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 
 
+
 /**
  * <p>
  * 后管账户 前端控制器
@@ -62,6 +63,43 @@ public class AdminUserController {
         LoginVO login = adminUserService.login(loginDTO);
         return RestResponse.success(login);
     }
+
+    /**
+     * 登录
+     *
+     * @param loginDTO
+     * @return
+     */
+
+    @PostMapping("emailLogin")
+    public RestResponse<?> emailLogin(@RequestBody LoginDTO loginDTO) {
+        LoginVO login = adminUserService.emailLogin(loginDTO);
+        return RestResponse.success(login);
+    }
+
+    /**
+     * 获取图像验证码
+     *
+     * @param uuid
+     */
+    @GetMapping("captcha.jpg")
+    public RestResponse<?> captcha(String uuid) {
+        String kaptChaImage = adminUserService.getKaptChaImage(uuid);
+        return RestResponse.success(kaptChaImage);
+    }
+
+    /**
+     * 校验验证码
+     *
+     * @param uuid
+     * @param code
+     */
+    @GetMapping("checkCode")
+    public RestResponse<?> checkCode(String uuid, String code) {
+        adminUserService.checkCode(uuid, code);
+        return RestResponse.success();
+    }
+
 
     public static void main(String[] args) {
         long id = IdUtil.getSnowflake().nextId();

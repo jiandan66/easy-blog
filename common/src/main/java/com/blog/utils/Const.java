@@ -24,6 +24,10 @@ public class Const {
      */
     public static final Integer EMAIL_CODE_EXP = 300;
     /**
+     * 图像有效期
+     */
+    public static final Integer IMG_CODE_EXP = 300;
+    /**
      * 登录有效期
      */
     public static final Object LOGIN_EXPIRE_TIME = "LOGIN_EXPIRE_TIME";

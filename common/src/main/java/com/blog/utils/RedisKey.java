@@ -15,4 +15,8 @@ public class RedisKey {
      * 注册验证码
      */
     public static final String REGISTER_CODE = "REGISTER_CODE:";
+    /**
+     * 图像验证码
+     */
+    public static final String IMG_CODE = "IMG_CODE:";
 }

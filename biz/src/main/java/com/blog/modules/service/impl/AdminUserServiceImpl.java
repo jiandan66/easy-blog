@@ -1,5 +1,7 @@
 package com.blog.modules.service.impl;
 
+import cn.hutool.captcha.CaptchaUtil;
+import cn.hutool.captcha.CircleCaptcha;
 import cn.hutool.core.lang.Validator;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.RandomUtil;
@@ -24,9 +26,12 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.subject.Subject;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
 import org.springframework.stereotype.Service;
 
+import java.awt.image.BufferedImage;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -184,5 +189,80 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         loginVO.setMenuList(userMenuList);
         this.updateById(adminUserEntity);
         return loginVO;
+    }
+
+    @Override
+    public LoginVO emailLogin(LoginDTO loginDTO) {
+        String account = loginDTO.getAccount();
+        String emailCode = loginDTO.getEmailCode();
+        if (StrUtil.isEmpty(account) || StrUtil.isEmpty(emailCode)) {
+            throw new ServiceException("邮箱或验证码不能为空");
+        }
+        AdminUserEntity adminUserEntity = this.getOne(new LambdaQueryWrapper<AdminUserEntity>()
+                .eq(AdminUserEntity::getEmail, account), false);
+        if (adminUserEntity == null) {
+            throw new ServiceException("邮箱或验证码错误");
+        }
+        if (emailCode.length() > Const.EMAIL_CODE_LENGTH) {
+            throw new ServiceException("验证码长度有误");
+        }
+        if ("prod".equals(active)) {
+            if (!jedisUtil.exists(RedisKey.REGISTER_CODE + account)) {
+                throw new ServiceException("验证码已过期");
+            }
+            if (!emailCode.equals(jedisUtil.get(RedisKey.REGISTER_CODE + account))) {
+                throw new ServiceException("验证码错误");
+            }
+        }
+        Integer userStatus = adminUserEntity.getUserStatus();
+        if (userStatus.equals(AdminUserStatus.ERR.getValue())) {
+            throw new ServiceException("用户被禁用");
+        }
+        DictEntity entity = dictService.getOne(new LambdaQueryWrapper<DictEntity>()
+                .eq(DictEntity::getName, Const.LOGIN_EXPIRE_TIME), false);
+        int loginExpireTime = Const.EXPIRE_TIME.intValue();
+        if (entity != null && StrUtil.isNotBlank(entity.getValue())) {
+            loginExpireTime = Integer.parseInt(entity.getValue());
+        }
+        LocalDateTime now = LocalDateTime.now();
+        long adminUserEntityId = adminUserEntity.getId();
+        // 保存登录记录
+        AdminRecordEntity adminRecordEntity = new AdminRecordEntity();
+        adminRecordEntity.setUserId(adminUserEntityId);
+        adminRecordEntity.setIpAddr(request.getRemoteAddr());
+        adminRecordEntity.setLoginTime(now);
+        adminRecordService.save(adminRecordEntity);
+        adminUserEntity.setLastLoginTime(now);
+        Subject subject = SecurityUtils.getSubject();
+        // 获取用户菜单
+        List<MenuEntity> userMenuList = userMenuService.getUserMenuList(adminUserEntityId);
+        String token = JwtUtils.sign(String.valueOf(adminUserEntityId), loginExpireTime);
+        jedisUtil.set(RedisKey.LOGIN_USER_ID + adminUserEntityId, token, loginExpireTime);
+        JWTToken jwtToken = new JWTToken(token);
+        subject.login(jwtToken);
+        LoginVO loginVO = new LoginVO();
+        loginVO.setToken(token);
+        loginVO.setUserName(adminUserEntity.getUserName());
+        loginVO.setMenuList(userMenuList);
+        this.updateById(adminUserEntity);
+        return loginVO;
+    }
+
+    @Override
+    public String getKaptChaImage(String uuid) {
+        CircleCaptcha circleCaptcha = CaptchaUtil.createCircleCaptcha(200, 100);
+        String code = circleCaptcha.getCode();
+        jedisUtil.set(RedisKey.IMG_CODE + uuid, code.toUpperCase(), Const.IMG_CODE_EXP);
+        return circleCaptcha.getImageBase64();
+    }
+
+    @Override
+    public void checkCode(String uuid, String code) {
+        if (!jedisUtil.exists(RedisKey.IMG_CODE + uuid)) {
+            throw new ServiceException("验证码已过期");
+        }
+        if (!code.toUpperCase().equals(jedisUtil.get(RedisKey.IMG_CODE + uuid))) {
+            throw new ServiceException("图像验证码错误");
+        }
     }
 }
