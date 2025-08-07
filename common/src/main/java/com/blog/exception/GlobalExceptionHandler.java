@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
+import java.util.Arrays;
 import java.util.Map;
 
 
@@ -55,7 +56,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public RestResponse methodNotSupportedException(HttpRequestMethodNotSupportedException e) {
-        return RestResponse.error(HttpStatus.METHOD_NOT_ALLOWED.value(), "不支持" + e.getMethod() + "请求");
+        return RestResponse.error(HttpStatus.METHOD_NOT_ALLOWED.value(), "不支持" + e.getMethod() + "请求,请使用：" + Arrays.toString(e.getSupportedMethods()));
     }
 
     @ExceptionHandler(DuplicateKeyException.class)

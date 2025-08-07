@@ -71,7 +71,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
     public Boolean deleteUserByUserId(String userId) {
         UserDTO userDTO = new UserDTO();
         userDTO.setUserId(Long.valueOf(userId));
-        userDTO.setDeleteFlag(GlobalConstant.DELETE_FLAG_YES);
+        userDTO.setIsDel(GlobalConstant.DELETE_FLAG_YES);
         return updateUserByUserId(userDTO);
     }
 
@@ -85,7 +85,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
     public Boolean enabledOrDisabledUser(String userId) {
         UserDTO userDTO = getUserByUserId(userId);
         if (userDTO != null) {
-            userDTO.setUserStatus(UserStatusEnum.DISABLED.getValue().equals(userDTO.getUserStatus()) ? UserStatusEnum.DISABLED.getValue() : UserStatusEnum.ORDINARY.getValue());
+            userDTO.setUserStatus(UserStatusEnum.DISABLED.getValue().equals(userDTO.getUserStatus()) ? UserStatusEnum.ORDINARY.getValue() : UserStatusEnum.DISABLED.getValue());
             return updateById(BeanUtil.copyProperties(userDTO, UserEntity.class));
         }
         return false;

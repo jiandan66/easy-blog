@@ -1,5 +1,6 @@
 package com.blog.modules.entity.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -18,6 +19,7 @@ public class UserDTO implements Serializable {
     /**
      * 昵称
      */
+    @NotBlank(message = "昵称不允许为空！")
     private String nickname;
 
     /**
@@ -43,7 +45,7 @@ public class UserDTO implements Serializable {
     /**
      * 删除标记
      */
-    private String deleteFlag;
+    private String isDel;
 
 
 }

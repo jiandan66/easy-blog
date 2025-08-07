@@ -2,8 +2,6 @@ package com.blog.common.shiro;
 
 
 import cn.hutool.core.util.StrUtil;
-import com.blog.exception.ApiResponseCodeEnum;
-import com.blog.exception.ServiceException;
 import com.blog.response.RestResponse;
 import com.blog.utils.JWTToken;
 import com.google.gson.Gson;
@@ -12,9 +10,9 @@ import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.shiro.subject.Subject;
 import org.apache.shiro.web.filter.AccessControlFilter;
 import org.springframework.stereotype.Component;
-import org.apache.shiro.subject.Subject;
 
 
 /**
@@ -31,7 +29,7 @@ public class JWTFilter extends AccessControlFilter {
     @Override
     protected boolean isAccessAllowed(ServletRequest servletRequest, ServletResponse servletResponse, Object o){
         HttpServletRequest request = (HttpServletRequest) servletRequest;
-        String token = request.getHeader("token");
+        String token = StrUtil.isNotBlank(request.getHeader("authorization")) ? request.getHeader("authorization").replace("Bearer ","") : request.getHeader("token");
         if (token == null) {
             return false;
         }
@@ -47,7 +45,7 @@ public class JWTFilter extends AccessControlFilter {
     @Override
     protected boolean onAccessDenied(ServletRequest servletRequest, ServletResponse servletResponse) throws Exception {
         HttpServletRequest request = (HttpServletRequest) servletRequest;
-        String token = request.getHeader("token");
+        String token = StrUtil.isNotBlank(request.getHeader("authorization")) ? request.getHeader("authorization").replace("Bearer ","") : request.getHeader("token");
         if (token == null) {
             HttpServletResponse httpResponse = (HttpServletResponse) servletResponse;
             httpResponse.setHeader("Access-Control-Allow-Credentials", "true");

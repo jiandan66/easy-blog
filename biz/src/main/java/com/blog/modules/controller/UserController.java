@@ -60,7 +60,7 @@ public class UserController {
         return RestResponse.success(userService.enabledOrDisabledUser(userId));
     }
 
-    @PutMapping(value = "/pageUser")
+    @PostMapping(value = "/pageUser")
     @Operation(summary = "分页查询用户列表", description = "分页查询用户列表",
             parameters = {@Parameter(description = "分页查询对象", required = true, schema = @Schema(implementation = UserQuery.class))})
     public RestResponse<?> pageUser(@Valid @RequestBody UserQuery userQuery) {

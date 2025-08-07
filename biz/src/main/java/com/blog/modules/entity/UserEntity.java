@@ -1,9 +1,6 @@
 package com.blog.modules.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -68,6 +65,7 @@ public class UserEntity implements Serializable {
     /**
      * 删除标记
      */
+//    @TableLogic
     @TableField("is_del")
     private Integer isDel;
 
