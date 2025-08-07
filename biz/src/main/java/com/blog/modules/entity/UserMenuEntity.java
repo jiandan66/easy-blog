@@ -28,8 +28,8 @@ public class UserMenuEntity implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId(value = "id", type = IdType.AUTO)
-    private Integer id;
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    private Long id;
 
     /**
      * 用户id
@@ -41,7 +41,7 @@ public class UserMenuEntity implements Serializable {
      * 菜单id
      */
     @TableField("menu_id")
-    private Integer menuId;
+    private Long menuId;
 
     /**
      * 创建人id

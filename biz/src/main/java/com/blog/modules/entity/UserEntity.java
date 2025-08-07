@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -25,12 +26,13 @@ import java.time.LocalDateTime;
 @TableName("user")
 public class UserEntity implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     /**
      * 用户id
      */
-    @TableId(value = "user_id", type = IdType.AUTO)
+    @TableId(value = "user_id", type = IdType.ASSIGN_ID)
     private Long userId;
 
     /**
@@ -66,8 +68,8 @@ public class UserEntity implements Serializable {
     /**
      * 删除标记
      */
-    @TableField("delete_flag")
-    private String deleteFlag;
+    @TableField("is_del")
+    private Integer isDel;
 
     /**
      * 创建人

@@ -18,51 +18,51 @@ public class RestResponse<T> extends HashMap<String, Object> {
         put("msg", HttpStatusEnum.SUCCESS.getMsg());
     }
 
-    public static RestResponse error() {
+    public static RestResponse<?> error() {
         return error(HttpStatusEnum.ERR.getCode(), HttpStatusEnum.ERR.getMsg());
     }
 
-    public static RestResponse error(String msg) {
+    public static RestResponse<?> error(String msg) {
         return error(HttpStatusEnum.ERR.getCode(), msg);
     }
 
-    public static RestResponse error(int code, String msg) {
-        RestResponse r = new RestResponse();
+    public static RestResponse<?> error(int code, String msg) {
+        RestResponse<?> r = new RestResponse<>();
         r.put("code", code);
         r.put("msg", msg);
         return r;
     }
 
-    public static RestResponse success(String msg) {
-        RestResponse r = new RestResponse();
+    public static RestResponse<?> success(String msg) {
+        RestResponse<?> r = new RestResponse<>();
         r.put("msg", msg);
         return r;
     }
 
-    public static RestResponse success(Map<String, Object> map) {
-        RestResponse r = new RestResponse();
+    public static RestResponse<?> success(Map<String, Object> map) {
+        RestResponse<?> r = new RestResponse<>();
         r.putAll(map);
         return r;
     }
 
-    public static RestResponse success(Object o) {
-        RestResponse r = new RestResponse();
+    public static RestResponse<?> success(Object o) {
+        RestResponse<?> r = new RestResponse<>();
         r.put("msg", "成功");
         r.put("data", o);
         return r;
     }
 
-    public static RestResponse success() {
-        return new RestResponse();
+    public static RestResponse<?> success() {
+        return new RestResponse<>();
     }
 
     @Override
-    public RestResponse put(String key, Object value) {
+    public RestResponse<?> put(String key, Object value) {
         super.put(key, value);
         return this;
     }
 
-    public RestResponse put(Object value) {
+    public RestResponse<?> put(Object value) {
         super.put("data", value);
         return this;
     }

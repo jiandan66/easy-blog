@@ -1,6 +1,7 @@
 package com.blog.modules.service.impl;
 
 import cn.hutool.core.lang.Validator;
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
@@ -86,11 +87,13 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         if (emailCode.length() > Const.EMAIL_CODE_LENGTH) {
             throw new ServiceException("验证码长度有误");
         }
-        if (!jedisUtil.exists(RedisKey.REGISTER_CODE + email)) {
-            throw new ServiceException("验证码已过期");
-        }
-        if (!emailCode.equals(jedisUtil.get(RedisKey.REGISTER_CODE + email))) {
-            throw new ServiceException("验证码错误");
+        if ("prod".equals(active)) {
+            if (!jedisUtil.exists(RedisKey.REGISTER_CODE + email)) {
+                throw new ServiceException("验证码已过期");
+            }
+            if (!emailCode.equals(jedisUtil.get(RedisKey.REGISTER_CODE + email))) {
+                throw new ServiceException("验证码错误");
+            }
         }
         long emailCount = this.count(new LambdaQueryWrapper<AdminUserEntity>()
                 .eq(AdminUserEntity::getEmail, email));
@@ -102,10 +105,12 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         if (userNameCount > 0) {
             throw new ServiceException("用户名已存在");
         }
-        String md5Pwd = SecureUtil.md5(password);
+        String randomString = RandomUtil.randomString(32);
+        String md5Pwd = SecureUtil.md5(password + randomString);
         AdminUserEntity adminUserEntity = new AdminUserEntity();
         adminUserEntity.setUserName(username);
         adminUserEntity.setPassWord(md5Pwd);
+        adminUserEntity.setSalt(randomString);
         adminUserEntity.setEmail(email);
         adminUserEntity.setUserType(AdminUserEnum.USER.getValue());
         adminUserEntity.setUserStatus(AdminUserStatus.SUCCESS.getValue());
@@ -143,7 +148,8 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         if (adminUserEntity == null) {
             throw new ServiceException("账号或密码错误");
         }
-        if (!adminUserEntity.getPassWord().equals(SecureUtil.md5(password))) {
+        String salt = adminUserEntity.getSalt();
+        if (!adminUserEntity.getPassWord().equals(SecureUtil.md5(password + salt))) {
             throw new ServiceException("账号或密码错误");
         }
         Integer userStatus = adminUserEntity.getUserStatus();
@@ -157,7 +163,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
             loginExpireTime = Integer.parseInt(entity.getValue());
         }
         LocalDateTime now = LocalDateTime.now();
-        Integer adminUserEntityId = adminUserEntity.getId();
+        long adminUserEntityId = adminUserEntity.getId();
         // 保存登录记录
         AdminRecordEntity adminRecordEntity = new AdminRecordEntity();
         adminRecordEntity.setUserId(adminUserEntityId);
@@ -168,7 +174,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         Subject subject = SecurityUtils.getSubject();
         // 获取用户菜单
         List<MenuEntity> userMenuList = userMenuService.getUserMenuList(adminUserEntityId);
-        String token = JwtUtils.sign(adminUserEntityId.toString(), loginExpireTime);
+        String token = JwtUtils.sign(String.valueOf(adminUserEntityId), loginExpireTime);
         jedisUtil.set(RedisKey.LOGIN_USER_ID + adminUserEntityId, token, loginExpireTime);
         JWTToken jwtToken = new JWTToken(token);
         subject.login(jwtToken);

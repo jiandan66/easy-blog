@@ -51,7 +51,7 @@ public class CodeGenerator {
                 .strategyConfig(builder -> {
                     builder.addInclude(tables)
                             .addTablePrefix("blog_") //过滤表名前缀，比如p_test,我们生成的实体类名就是test
-                            .serviceBuilder()   //sevice策略配置
+                            .serviceBuilder()   //service策略配置
                             .formatServiceFileName("%sService")
                             .formatServiceImplFileName("%sServiceImpl")
 
@@ -59,7 +59,7 @@ public class CodeGenerator {
                             .enableLombok()     //开启lombok
                             .logicDeleteColumnName("is_del") //说明逻辑删除的是哪个字段
                             .enableTableFieldAnnotation()   //属性加上说明注解
-                            .idType(IdType.AUTO) // 主键策略
+                            .idType(IdType.ASSIGN_ID) // 主键策略
                             .formatFileName("%sEntity")// 实体名称格式化为XXXEntity
 
 

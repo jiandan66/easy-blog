@@ -22,7 +22,7 @@ public interface UserMenuService extends IService<UserMenuEntity> {
      * @param userId 用户ID
      * @return Set
      */
-    Set<String> getUserPermissions(Integer userId);
+    Set<String> getUserPermissions(Long userId);
 
     /**
      * 根据父菜单，查询子菜单
@@ -31,7 +31,7 @@ public interface UserMenuService extends IService<UserMenuEntity> {
      * @param menuIdList menuIdList
      * @return List
      */
-    List<MenuEntity> queryListParentId(Integer parentId, List<Integer> menuIdList);
+    List<MenuEntity> queryListParentId(Long parentId, List<Long> menuIdList);
 
     /**
      * 根据父菜单，查询子菜单
@@ -39,7 +39,7 @@ public interface UserMenuService extends IService<UserMenuEntity> {
      * @param parentId 父级菜单ID
      * @return List
      */
-    List<MenuEntity> queryListParentId(Integer parentId);
+    List<MenuEntity> queryListParentId(Long parentId);
 
     /**
      * 查询按钮list
@@ -47,7 +47,7 @@ public interface UserMenuService extends IService<UserMenuEntity> {
      * @param menuIdList
      * @return
      */
-    List<MenuEntity> queryButtonList(List<Integer> menuIdList);
+    List<MenuEntity> queryButtonList(List<Long> menuIdList);
 
     /**
      * 获取用户菜单列表
@@ -55,5 +55,5 @@ public interface UserMenuService extends IService<UserMenuEntity> {
      * @param userId 用户Id
      * @return List
      */
-    List<MenuEntity> getUserMenuList(Integer userId);
+    List<MenuEntity> getUserMenuList(Long userId);
 }

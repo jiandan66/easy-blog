@@ -11,7 +11,6 @@ import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 
 
-
 /**
  * <p>
  * 后管账户 前端控制器
@@ -29,34 +28,37 @@ public class AdminUserController {
 
     /**
      * 发送邮箱验证码
+     *
      * @param email
      * @return
      */
     @GetMapping("emailCode")
-    public RestResponse emailCode(@RequestParam String email) {
-        adminUserService.sendEmailCode( email);
+    public RestResponse<?> emailCode(@RequestParam String email) {
+        adminUserService.sendEmailCode(email);
         return RestResponse.success();
     }
 
     /**
      * 注册
+     *
      * @param registerDTO
      * @return
      */
     @PostMapping("register")
-    public RestResponse register(@RequestBody RegisterDTO registerDTO) {
+    public RestResponse<?> register(@RequestBody RegisterDTO registerDTO) {
         adminUserService.register(registerDTO);
         return RestResponse.success();
     }
 
     /**
      * 登录
+     *
      * @param loginDTO
      * @return
      */
 
     @PostMapping("login")
-    public RestResponse login(@RequestBody LoginDTO loginDTO) {
+    public RestResponse<?> login(@RequestBody LoginDTO loginDTO) {
         LoginVO login = adminUserService.login(loginDTO);
         return RestResponse.success(login);
     }

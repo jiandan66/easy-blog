@@ -33,8 +33,8 @@ public class AdminUserEntity implements Serializable {
     /**
      * 用户id
      */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Integer id;
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    private Long id;
 
     /**
      * 用户名
@@ -47,6 +47,12 @@ public class AdminUserEntity implements Serializable {
      */
     @TableField("pass_word")
     private String passWord;
+
+    /**
+     * 盐值
+     */
+    @TableField("salt")
+    private String salt;
 
     /**
      * 邮箱

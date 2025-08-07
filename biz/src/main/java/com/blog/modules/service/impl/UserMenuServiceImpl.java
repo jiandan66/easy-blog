@@ -37,7 +37,7 @@ public class UserMenuServiceImpl extends ServiceImpl<UserMenuMapper, UserMenuEnt
 
 
     @Override
-    public Set<String> getUserPermissions(Integer userId) {
+    public Set<String> getUserPermissions(Long userId) {
         List<String> permsList;
         AdminUserEntity userEntity = adminUserService.getById(userId);
         //系统管理员，拥有最高权限
@@ -57,7 +57,7 @@ public class UserMenuServiceImpl extends ServiceImpl<UserMenuMapper, UserMenuEnt
                 return new HashSet<>();
             }
             //取出所有查询到的菜单id
-            List<Integer> menuIdList = userMenuEntityList.stream().map(UserMenuEntity::getMenuId).collect(Collectors.toList());
+            List<Long> menuIdList = userMenuEntityList.stream().map(UserMenuEntity::getMenuId).collect(Collectors.toList());
             //根据菜单ID进行查询 查出所有权限信息
             List<MenuEntity> menuEntityList = menuService.list(new LambdaQueryWrapper<MenuEntity>().in(MenuEntity::getId, menuIdList));
             permsList = menuEntityList.stream().map(MenuEntity::getPerms).collect(Collectors.toList());
@@ -75,7 +75,7 @@ public class UserMenuServiceImpl extends ServiceImpl<UserMenuMapper, UserMenuEnt
 
 
     @Override
-    public List<MenuEntity> queryListParentId(Integer parentId, List<Integer> menuIdList) {
+    public List<MenuEntity> queryListParentId(Long parentId, List<Long> menuIdList) {
         List<MenuEntity> menuList = queryListParentId(parentId);
         if (menuIdList == null) {
             return menuList;
@@ -91,14 +91,14 @@ public class UserMenuServiceImpl extends ServiceImpl<UserMenuMapper, UserMenuEnt
 
     @SuppressWarnings("unchecked")
     @Override
-    public List<MenuEntity> queryListParentId(Integer parentId) {
+    public List<MenuEntity> queryListParentId(Long parentId) {
         return menuService.list(new LambdaQueryWrapper<MenuEntity>()
                 .eq(MenuEntity::getParentId, parentId)
                 .orderByAsc(MenuEntity::getSort));
     }
 
     @Override
-    public List<MenuEntity> queryButtonList(List<Integer> menuIdList) {
+    public List<MenuEntity> queryButtonList(List<Long> menuIdList) {
         if (menuIdList == null) {
             return null;
         }
@@ -110,7 +110,7 @@ public class UserMenuServiceImpl extends ServiceImpl<UserMenuMapper, UserMenuEnt
 
 
     @Override
-    public List<MenuEntity> getUserMenuList(Integer userId) {
+    public List<MenuEntity> getUserMenuList(Long userId) {
         AdminUserEntity userEntity = adminUserService.getById(userId);
         if (userEntity != null) {
             //系统管理员，拥有最高权限
@@ -119,16 +119,16 @@ public class UserMenuServiceImpl extends ServiceImpl<UserMenuMapper, UserMenuEnt
             }
         }
         List<UserMenuEntity> menuEntityList = this.lambdaQuery().eq(UserMenuEntity::getUserId, userId).list();
-        List<Integer> menuIdList = menuEntityList.stream().map(UserMenuEntity::getMenuId).collect(Collectors.toList());
+        List<Long> menuIdList = menuEntityList.stream().map(UserMenuEntity::getMenuId).collect(Collectors.toList());
         return getAllMenuList(menuIdList);
     }
 
     /**
      * 获取所有菜单列表
      */
-    private List<MenuEntity> getAllMenuList(List<Integer> menuIdList) {
+    private List<MenuEntity> getAllMenuList(List<Long> menuIdList) {
         //查询根菜单列表
-        List<MenuEntity> menuList = queryListParentId(0, menuIdList);
+        List<MenuEntity> menuList = queryListParentId(0L, menuIdList);
         //递归获取子菜单
         getMenuTreeList(menuList, menuIdList);
 
@@ -138,9 +138,9 @@ public class UserMenuServiceImpl extends ServiceImpl<UserMenuMapper, UserMenuEnt
     /**
      * 递归
      */
-    private List<MenuEntity> getMenuTreeList(List<MenuEntity> menuList, List<Integer> menuIdList) {
+    private List<MenuEntity> getMenuTreeList(List<MenuEntity> menuList, List<Long> menuIdList) {
         List<MenuEntity> subMenuList = new ArrayList<>();
-        List<Integer> integerList = menuList.stream().map(MenuEntity::getId).collect(Collectors.toList());
+        List<Long> integerList = menuList.stream().map(MenuEntity::getId).collect(Collectors.toList());
         for (MenuEntity entity : menuList) {
             //目录
             if (entity.getType() == MenuTypeEnum.CATALOG.getValue()) {

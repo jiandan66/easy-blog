@@ -43,8 +43,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
         UserEntity userEntity = BeanUtil.copyProperties(userDTO, UserEntity.class);
         userEntity.setUserId(IdUtil.getSnowflakeNextId());
         userEntity.setCreateTime(DateUtil.date().toLocalDateTime());
-        // 默认未删除
-        userEntity.setDeleteFlag(GlobalConstant.DELETE_FLAG_NO);
         // 默认账户状态激活
         userEntity.setUserStatus(UserStatusEnum.DISABLED.getValue());
         return save(userEntity);
@@ -114,7 +112,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
     public IPage<?> pageUser(UserQuery userQuery) {
         Page page = page(userQuery.getPage(), new QueryWrapper<UserEntity>()
                 .lambda()
-                .eq(UserEntity::getDeleteFlag, GlobalConstant.DELETE_FLAG_YES)
                 .like(StrUtil.isNotBlank(userQuery.getNickname()), UserEntity::getNickname, userQuery.getNickname())
                 .orderByDesc(UserEntity::getCreateTime));
         page.setRecords(BeanUtil.copyToList(page.getRecords(), UserVO.class));
