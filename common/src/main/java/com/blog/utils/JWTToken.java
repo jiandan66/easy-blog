@@ -9,14 +9,17 @@ import org.apache.shiro.authc.AuthenticationToken;
  **/
 public class JWTToken implements AuthenticationToken {
     private String token;
+    private String userId;
 
     public JWTToken(String token) {
         this.token = token;
+        // 从token中提取用户ID
+        this.userId = JwtUtils.getUserId(token);
     }
 
     @Override
     public Object getPrincipal() {
-        return token;
+        return userId;
     }
 
     @Override

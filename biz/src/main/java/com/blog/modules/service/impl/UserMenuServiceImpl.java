@@ -45,7 +45,7 @@ public class UserMenuServiceImpl extends ServiceImpl<UserMenuMapper, UserMenuEnt
             List<MenuEntity> menuList = menuService.list(new LambdaQueryWrapper<MenuEntity>().select(MenuEntity::getPerms));
             permsList = new ArrayList<>(menuList.size());
             for (MenuEntity menu : menuList) {
-                if (null != menu) {
+                if (null != menu && StringUtils.isNotEmpty(menu.getPerms())) {
                     permsList.add(menu.getPerms());
                 }
             }

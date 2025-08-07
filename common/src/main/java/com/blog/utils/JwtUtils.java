@@ -55,7 +55,23 @@ public class JwtUtils {
     public static String getUserPhone(String token) {
         try {
             DecodedJWT jwt = JWT.decode(token);
-            return jwt.getClaim("userPhone").asString();
+            return jwt.getClaim("userId").asString();
+        } catch (JWTDecodeException e) {
+            log.error("error：{}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 获得token中的用户ID
+     *
+     * @param token JWT token
+     * @return 用户ID
+     */
+    public static String getUserId(String token) {
+        try {
+            DecodedJWT jwt = JWT.decode(token);
+            return jwt.getClaim("userId").asString();
         } catch (JWTDecodeException e) {
             log.error("error：{}", e.getMessage());
             return null;
@@ -65,16 +81,16 @@ public class JwtUtils {
     /**
      * 生成签名
      *
-     * @param userPhone 用户手机号
+     * @param userId 用户id
      * @param loginExpireTime 过期时间
      * @return 加密的token
      */
-    public static String sign(String userPhone, Integer loginExpireTime) {
+    public static String sign(String userId, Integer loginExpireTime) {
         Date date = new Date(System.currentTimeMillis() + loginExpireTime);
         Algorithm algorithm = Algorithm.HMAC256(JWT_SECRET);
 
         return JWT.create()
-                .withClaim("userPhone", userPhone)
+                .withClaim("userId", userId)
                 .withExpiresAt(date)
                 .sign(algorithm);
     }

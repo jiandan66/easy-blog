@@ -78,7 +78,7 @@ public class UserRealm extends AuthorizingRealm {
     protected AuthenticationInfo doGetAuthenticationInfo(AuthenticationToken authenticationToken) {
         log.info("===================开始登录认证===================");
         String token = authenticationToken.getCredentials().toString();
-        String userId = JwtUtils.getUserPhone(token);
+        String userId = JwtUtils.getUserId(token);
         if (StringUtils.isBlank(userId)) {
             throw new ServiceException(ApiResponseCodeEnum.LOGIN_OUT, "登录状态已失效!");
         }
