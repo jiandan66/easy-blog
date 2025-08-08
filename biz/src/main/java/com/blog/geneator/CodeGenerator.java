@@ -4,10 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.generator.FastAutoGenerator;
 import com.baomidou.mybatisplus.generator.config.OutputFile;
-import com.baomidou.mybatisplus.generator.config.rules.DbColumnType;
-import com.baomidou.mybatisplus.generator.engine.FreemarkerTemplateEngine;
 
-import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -60,6 +57,7 @@ public class CodeGenerator {
                             .logicDeleteColumnName("is_del") //说明逻辑删除的是哪个字段
                             .enableTableFieldAnnotation()   //属性加上说明注解
                             .idType(IdType.ASSIGN_ID) // 主键策略
+                            .enableFileOverride()
                             .formatFileName("%sEntity")// 实体名称格式化为XXXEntity
 
 
