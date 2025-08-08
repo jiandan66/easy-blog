@@ -69,10 +69,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
      */
     @Override
     public Boolean deleteUserByUserId(String userId) {
-        UserDTO userDTO = new UserDTO();
-        userDTO.setUserId(Long.valueOf(userId));
-        userDTO.setIsDel(GlobalConstant.DELETE_FLAG_YES);
-        return updateUserByUserId(userDTO);
+        return this.removeById(userId);
     }
 
     /**

@@ -78,7 +78,7 @@ public class UserEntity implements Serializable {
     /**
      * 创建时间
      */
-    @TableField("create_time")
+    @TableField(value = "create_time",fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
     /**
@@ -90,6 +90,6 @@ public class UserEntity implements Serializable {
     /**
      * 修改时间
      */
-    @TableField("update_time")
+    @TableField(value = "update_time",fill = FieldFill.UPDATE)
     private LocalDateTime updateTime;
 }
