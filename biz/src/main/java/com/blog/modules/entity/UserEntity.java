@@ -1,34 +1,44 @@
 package com.blog.modules.entity;
 
-import com.baomidou.mybatisplus.annotation.*;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.blog.modules.entity.base.BaseEntity;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 
-import java.io.Serial;
 import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * <p>
- * user;用户表
+ * 用户表
  * </p>
  *
  * @author hwk
- * @since 2025-08-06
+ * @since 2025-08-08
  */
-@Getter
-@Setter
-@ToString
+@Data
+@Builder
+@NoArgsConstructor
 @TableName("user")
-public class UserEntity implements Serializable {
+@AllArgsConstructor
+@Accessors(chain = true)
+@EqualsAndHashCode(callSuper = true)
+@Schema(name = "UserEntity", description = "用户表")
+public class UserEntity extends BaseEntity {
 
-    @Serial
     private static final long serialVersionUID = 1L;
 
     /**
      * 用户id
      */
+    @Schema(description = "用户id")
     @TableId(value = "user_id", type = IdType.ASSIGN_ID)
     private Long userId;
 
@@ -36,23 +46,27 @@ public class UserEntity implements Serializable {
      * 昵称
      */
     @TableField("nickname")
+    @Schema(description = "昵称")
     private String nickname;
 
     /**
      * 密码
      */
     @TableField("password")
+    @Schema(description = "密码")
     private String password;
 
     /**
      * 邮箱
      */
     @TableField("email")
+    @Schema(description = "邮箱")
     private String email;
 
     /**
      * 头像
      */
+    @Schema(description = "头像")
     @TableField("profile_photo")
     private String profilePhoto;
 
@@ -60,36 +74,6 @@ public class UserEntity implements Serializable {
      * 用户状态
      */
     @TableField("user_status")
+    @Schema(description = "用户状态")
     private String userStatus;
-
-    /**
-     * 删除标记
-     */
-//    @TableLogic
-    @TableField("is_del")
-    private Integer isDel;
-
-    /**
-     * 创建人
-     */
-    @TableField("create_by")
-    private String createBy;
-
-    /**
-     * 创建时间
-     */
-    @TableField(value = "create_time",fill = FieldFill.INSERT)
-    private LocalDateTime createTime;
-
-    /**
-     * 修改人
-     */
-    @TableField("update_by")
-    private String updateBy;
-
-    /**
-     * 修改时间
-     */
-    @TableField(value = "update_time",fill = FieldFill.UPDATE)
-    private LocalDateTime updateTime;
 }

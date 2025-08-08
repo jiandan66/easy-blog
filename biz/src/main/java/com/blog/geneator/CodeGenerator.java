@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.generator.FastAutoGenerator;
 import com.baomidou.mybatisplus.generator.config.OutputFile;
+import com.baomidou.mybatisplus.generator.model.ClassAnnotationAttributes;
+import com.blog.modules.entity.base.BaseEntity;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,12 +27,14 @@ public class CodeGenerator {
 //        tables.add("blog_dict");
 //        tables.add("blog_menu");
 //        tables.add("blog_user_menu");
-        tables.add("user");
+        tables.add("tags");
 
         FastAutoGenerator.create("jdbc:mysql://120.27.153.84:3306/easy_blog", "root", "hwk!@#123456")
                 .globalConfig(builder -> {
                     builder.author("hwk")               //作者
-                            .outputDir(System.getProperty("user.dir") + "\\biz\\src\\main\\java")    //输出路径(写到java目录)
+                            .outputDir(System.getProperty("user.dir") + "\\biz\\src\\main\\java") //输出路径(写到java目录)
+                            .disableOpenDir()
+                            .enableSpringdoc()
                             .commentDate("yyyy-MM-dd");
 
                 })
@@ -53,7 +57,16 @@ public class CodeGenerator {
                             .formatServiceImplFileName("%sServiceImpl")
 
                             .entityBuilder()    //实体类策略配置
-                            .enableLombok()     //开启lombok
+                            .enableActiveRecord()
+                            .superClass(BaseEntity.class)
+                            .enableLombok(new ClassAnnotationAttributes("@Data", "lombok.Data"),
+                                    new ClassAnnotationAttributes("@AllArgsConstructor", "lombok.AllArgsConstructor"),
+                                    new ClassAnnotationAttributes("@NoArgsConstructor", "lombok.NoArgsConstructor"),
+                                    new ClassAnnotationAttributes("@EqualsAndHashCode(callSuper = true)", "lombok.EqualsAndHashCode"),
+                                    new ClassAnnotationAttributes("@Builder", "lombok.Builder"))
+//                            .enableTableFieldAnnotation()
+                            .enableChainModel()
+                            .enableTableFieldAnnotation()
                             .logicDeleteColumnName("is_del") //说明逻辑删除的是哪个字段
                             .enableTableFieldAnnotation()   //属性加上说明注解
                             .idType(IdType.ASSIGN_ID) // 主键策略

@@ -20,6 +20,7 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
     @Override
     public void insertFill(MetaObject metaObject) {
         this.strictInsertFill(metaObject, "createTime", LocalDateTime.class, LocalDateTime.now());
+//        this.strictInsertFill(metaObject, "createBy", LocalDateTime.class, LocalDateTime.now());
     }
 
     @Override
