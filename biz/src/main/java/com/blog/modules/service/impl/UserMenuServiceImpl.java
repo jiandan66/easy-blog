@@ -108,7 +108,6 @@ public class UserMenuServiceImpl extends ServiceImpl<UserMenuMapper, UserMenuEnt
     }
 
 
-
     @Override
     public List<MenuEntity> getUserMenuList(Long userId) {
         AdminUserEntity userEntity = adminUserService.getById(userId);
@@ -150,7 +149,7 @@ public class UserMenuServiceImpl extends ServiceImpl<UserMenuMapper, UserMenuEnt
                 List<MenuEntity> menuEntities = queryButtonList(integerList);
                 List<Object> list = new ArrayList<>();
                 for (MenuEntity menuEntity : menuEntities) {
-                    Integer parentId = menuEntity.getParentId();
+                    Long parentId = menuEntity.getParentId();
                     if (Objects.equals(parentId, entity.getId())) {
                         list.add(menuEntities);
                     }

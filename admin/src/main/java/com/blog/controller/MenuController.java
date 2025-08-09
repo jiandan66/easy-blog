@@ -25,27 +25,15 @@ public class MenuController extends BaseController{
     @Resource
     private MenuService menuService;
 
-    @Resource
-    private UserMenuService userMenuService;
-
-    /**
-     * 获取所有菜单
-     * @return
-     */
-    @GetMapping("all")
-    @RequiresPermissions("menu:all")
-    public RestResponse<?> list() {
-        return RestResponse.success(menuService.list());
-    }
 
     /**
      * 获取用户菜单
      * @return
      */
-    @GetMapping("user/list")
+    @GetMapping("list")
     @RequiresPermissions("menu:user:list")
     public RestResponse<?> userList() {
-        List<MenuEntity> userMenuList = userMenuService.getUserMenuList(getUserId());
+        List<MenuEntity> userMenuList = menuService.getMenuList();
         return RestResponse.success(userMenuList);
     }
 }

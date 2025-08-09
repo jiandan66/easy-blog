@@ -56,4 +56,5 @@ public interface UserMenuService extends IService<UserMenuEntity> {
      * @return List
      */
     List<MenuEntity> getUserMenuList(Long userId);
+
 }

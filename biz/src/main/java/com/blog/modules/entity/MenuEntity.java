@@ -37,7 +37,7 @@ public class MenuEntity implements Serializable {
      * 父级id 一级为0
      */
     @TableField("parent_id")
-    private Integer parentId;
+    private Long parentId;
 
     /**
      * 菜单名称
