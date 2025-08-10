@@ -14,7 +14,7 @@ import com.blog.modules.entity.query.UserQuery;
 import com.blog.modules.entity.vo.UserVO;
 import com.blog.modules.mapper.UserMapper;
 import com.blog.modules.service.UserService;
-import com.blog.modules.utils.PageResultsUtil;
+import com.blog.utils.PageResultsUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 

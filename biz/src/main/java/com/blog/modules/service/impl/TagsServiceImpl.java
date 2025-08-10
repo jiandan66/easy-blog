@@ -12,7 +12,7 @@ import com.blog.modules.entity.query.TagQuery;
 import com.blog.modules.entity.vo.TagVO;
 import com.blog.modules.mapper.TagsMapper;
 import com.blog.modules.service.TagsService;
-import com.blog.modules.utils.PageResultsUtil;
+import com.blog.utils.PageResultsUtil;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

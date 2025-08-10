@@ -1,4 +1,4 @@
-package com.blog.modules.utils;
+package com.blog.utils;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
