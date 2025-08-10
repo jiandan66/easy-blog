@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
  * @since 2025-08-06
  */
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/modules/user")
 @Slf4j
 @RequiredArgsConstructor
 @Tag(name = "用户接口", description = "用户管理相关接口")

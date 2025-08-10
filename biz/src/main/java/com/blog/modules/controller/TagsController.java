@@ -1,18 +1,17 @@
 package com.blog.modules.controller;
 
 import com.blog.modules.entity.dto.TagDTO;
+import com.blog.modules.entity.query.TagQuery;
 import com.blog.modules.service.TagsService;
 import com.blog.response.RestResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * <p>
@@ -37,6 +36,34 @@ public class TagsController {
             parameters = {@Parameter(description = "标签数据", required = true, schema = @Schema(implementation = TagDTO.class))})
     public RestResponse<?> sendInsertMsg(@Valid @RequestBody TagDTO tagDTO) {
         return RestResponse.success(tagsService.insertTag(tagDTO));
+    }
+
+    @PutMapping(value = "/updateTag")
+    @Operation(summary = "修改标签", description = "修改标签",
+            parameters = {@Parameter(description = "标签数据", required = true, schema = @Schema(implementation = TagDTO.class))})
+    public RestResponse<?> updateTag(@Valid @RequestBody TagDTO tagDTO) {
+        return RestResponse.success(tagsService.updateTag(tagDTO));
+    }
+
+    @DeleteMapping(value = "/deleteTag")
+    @Operation(summary = "删除标签", description = "删除标签",
+            parameters = {@Parameter(description = "标签id", required = true, in = ParameterIn.QUERY, schema = @Schema(type = "String"))})
+    public RestResponse<?> deleteUserByUserId(@Valid @RequestParam String tagId) {
+        return RestResponse.success(tagsService.deleteTag(tagId));
+    }
+
+    @GetMapping(value = "/listTagByTagName")
+    @Operation(summary = "根据名称获取标签", description = "根据名称获取标签",
+            parameters = {@Parameter(description = "标签名称", required = true, in = ParameterIn.QUERY, schema = @Schema(type = "String"))})
+    public RestResponse<?> listTagByTagName(@Valid @RequestParam String tagName) {
+        return RestResponse.success(tagsService.listTagByTagName(tagName));
+    }
+
+    @PostMapping(value = "/pageTag")
+    @Operation(summary = "分页查询标签列表", description = "分页查询标签列表",
+            parameters = {@Parameter(description = "分页查询对象", required = true, schema = @Schema(implementation = TagQuery.class))})
+    public RestResponse<?> pageTag(@Valid @RequestBody TagQuery tagQuery) {
+        return RestResponse.success(tagsService.pageTag(tagQuery));
     }
 
 }

@@ -1,6 +1,8 @@
 package com.blog.modules.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.blog.modules.entity.base.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -19,7 +21,7 @@ import java.io.Serializable;
  * </p>
  *
  * @author hwk
- * @since 2025-08-08
+ * @since 2025-08-10
  */
 @Data
 @Builder
@@ -36,8 +38,8 @@ public class TagsEntity extends BaseEntity<TagsEntity> {
     /**
      * 标签id
      */
-    @TableField("tag_id")
     @Schema(description = "标签id")
+    @TableId(value = "tag_id", type = IdType.ASSIGN_ID)
     private Long tagId;
 
     /**
@@ -49,6 +51,6 @@ public class TagsEntity extends BaseEntity<TagsEntity> {
 
     @Override
     public Serializable pkVal() {
-        return null;
+        return this.tagId;
     }
 }

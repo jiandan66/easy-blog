@@ -6,9 +6,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.blog.constant.GlobalConstant;
 import com.blog.enums.UserStatusEnum;
 import com.blog.modules.entity.UserEntity;
 import com.blog.modules.entity.dto.UserDTO;
@@ -16,6 +14,7 @@ import com.blog.modules.entity.query.UserQuery;
 import com.blog.modules.entity.vo.UserVO;
 import com.blog.modules.mapper.UserMapper;
 import com.blog.modules.service.UserService;
+import com.blog.modules.utils.PageResultsUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -107,12 +106,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
      */
     @Override
     public IPage<?> pageUser(UserQuery userQuery) {
-        Page page = page(userQuery.getPage(), new QueryWrapper<UserEntity>()
+        return PageResultsUtil.ConversionResults(page(userQuery.getPage(), new QueryWrapper<UserEntity>()
                 .lambda()
                 .like(StrUtil.isNotBlank(userQuery.getNickname()), UserEntity::getNickname, userQuery.getNickname())
-                .orderByDesc(UserEntity::getCreateTime));
-        page.setRecords(BeanUtil.copyToList(page.getRecords(), UserVO.class));
-        return page;
+                .orderByDesc(UserEntity::getCreateTime)), UserVO.class);
     }
 
 }
