@@ -125,15 +125,8 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
 
     @Override
     public void sendEmailCode(LoginDTO loginDTO) {
+        this.checkCode(loginDTO.getUuid(), loginDTO.getKaptChaCode());
         String email = loginDTO.getEmail();
-        String uuid = loginDTO.getUuid();
-        String kaptChaCode = loginDTO.getKaptChaCode();
-        if (!jedisUtil.exists(RedisKey.IMG_CODE + uuid)) {
-            throw new ServiceException("验证码已过期");
-        }
-        if (!kaptChaCode.toUpperCase().equals(jedisUtil.get(RedisKey.IMG_CODE + uuid))) {
-            throw new ServiceException("图像验证码错误");
-        }
         if (StrUtil.isEmpty(email)) {
             throw new ServiceException("邮箱不能为空");
         }
@@ -150,14 +143,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
 
     @Override
     public LoginVO login(LoginDTO loginDTO) {
-        String uuid = loginDTO.getUuid();
-        String kaptChaCode = loginDTO.getKaptChaCode();
-        if (!jedisUtil.exists(RedisKey.IMG_CODE + uuid)) {
-            throw new ServiceException("验证码已过期");
-        }
-        if (!kaptChaCode.toUpperCase().equals(jedisUtil.get(RedisKey.IMG_CODE + uuid))) {
-            throw new ServiceException("图像验证码错误");
-        }
+        this.checkCode(loginDTO.getUuid(), loginDTO.getKaptChaCode());
         String account = loginDTO.getAccount();
         String password = loginDTO.getPwd();
         if (StrUtil.isEmpty(account) || StrUtil.isEmpty(password)) {
@@ -210,14 +196,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
 
     @Override
     public LoginVO emailLogin(LoginDTO loginDTO) {
-        String uuid = loginDTO.getUuid();
-        String kaptChaCode = loginDTO.getKaptChaCode();
-        if (!jedisUtil.exists(RedisKey.IMG_CODE + uuid)) {
-            throw new ServiceException("验证码已过期");
-        }
-        if (!kaptChaCode.toUpperCase().equals(jedisUtil.get(RedisKey.IMG_CODE + uuid))) {
-            throw new ServiceException("图像验证码错误");
-        }
+        this.checkCode(loginDTO.getUuid(), loginDTO.getKaptChaCode());
         String account = loginDTO.getAccount();
         String emailCode = loginDTO.getEmailCode();
         if (StrUtil.isEmpty(account) || StrUtil.isEmpty(emailCode)) {
@@ -283,6 +262,9 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
 
     @Override
     public void checkCode(String uuid, String code) {
+        if (StrUtil.isEmpty(uuid) || StrUtil.isEmpty(code)) {
+            throw new ServiceException("缺少请求参数");
+        }
         if (!jedisUtil.exists(RedisKey.IMG_CODE + uuid)) {
             throw new ServiceException("验证码已过期");
         }
