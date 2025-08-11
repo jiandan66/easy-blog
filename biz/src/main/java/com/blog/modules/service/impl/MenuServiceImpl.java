@@ -1,14 +1,18 @@
 package com.blog.modules.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.blog.enums.MenuTypeEnum;
+import com.blog.exception.ServiceException;
 import com.blog.modules.adminDTO.MenuDTO;
 import com.blog.modules.entity.MenuEntity;
 import com.blog.modules.entity.UserEntity;
 import com.blog.modules.mapper.MenuMapper;
 import com.blog.modules.service.MenuService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.blog.utils.Const;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
@@ -25,7 +29,6 @@ import java.util.stream.Collectors;
  */
 @Service
 public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuEntity> implements MenuService {
-
 
 
     @Override
@@ -57,8 +60,84 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuEntity> impleme
     }
 
     @Override
-    public void saveOrUpdateChildrenMenu(MenuDTO menuDTO) {
+    public void saveOrUpdateMenu(MenuDTO menuDTO) {
+        validateMenu(menuDTO);
+    }
+
+    @Transactional
+    @Override
+    public void deleteMenu(Long id) {
+        MenuEntity menuEntity = this.getById(id);
+        if (menuEntity == null) {
+            throw new ServiceException("菜单不存在");
+        }
+        List<MenuEntity> list = this.lambdaQuery().eq(MenuEntity::getParentId, menuEntity.getId()).list();
+        if (!list.isEmpty()) {
+            List<Long> deleteIdList = list.stream().map(MenuEntity::getId).collect(Collectors.toList());
+            deleteIdList.add(id);
+            this.removeBatchByIds(deleteIdList);
+        } else {
+            this.removeById(id);
+        }
+    }
+
+
+    public void validateMenu(MenuDTO menuDTO) {
+        Long parentId = menuDTO.getParentId();
+        if (parentId == null) {
+            throw new ServiceException("请选择上级菜单");
+        }
+
+        Integer type = menuDTO.getType();
+        if (type == null) {
+            throw new ServiceException("请选择菜单类型");
+        }
+
+        if (!isValidMenuType(type)) {
+            throw new ServiceException("菜单类型错误");
+        }
+
+        String parentName = validateParentId(parentId, type);
+        validateMenuName(menuDTO, type);
+
         MenuEntity menuEntity = BeanUtil.copyProperties(menuDTO, MenuEntity.class);
+        menuEntity.setParentName(parentName);
         this.saveOrUpdate(menuEntity);
     }
+
+    private boolean isValidMenuType(Integer type) {
+        return type == MenuTypeEnum.MENU.getValue() ||
+                type == MenuTypeEnum.BUTTON.getValue() ||
+                type == MenuTypeEnum.CATALOG.getValue();
+    }
+
+    private String validateParentId(Long parentId, Integer type) {
+        if (parentId.equals(Const.PARENT_ID)) {
+            if (type != MenuTypeEnum.CATALOG.getValue()) {
+                throw new ServiceException("主目录类型错误");
+            }
+            return null;
+        }
+
+        MenuEntity menuEntity = this.getById(parentId);
+        if (menuEntity == null) {
+            throw new ServiceException("上级菜单不存在");
+        }
+        if (menuEntity.getType() != MenuTypeEnum.MENU.getValue() && menuEntity.getType() != MenuTypeEnum.CATALOG.getValue()) {
+            throw new ServiceException("上级菜单类型错误");
+        }
+        return menuEntity.getParentName();
+    }
+
+    private void validateMenuName(MenuDTO menuDTO, Integer type) {
+        MenuEntity existingMenu = this.getOne(new LambdaQueryWrapper<MenuEntity>().eq(MenuEntity::getName, menuDTO.getName()));
+        if (existingMenu != null) {
+            String name = existingMenu.getName();
+            if (!name.equals(menuDTO.getName())) {
+                String errorMessage = (type == MenuTypeEnum.MENU.getValue()) ? "菜单名称已存在" : "目录名称已存在";
+                throw new ServiceException(errorMessage);
+            }
+        }
+    }
+
 }

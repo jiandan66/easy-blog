@@ -23,8 +23,14 @@ public interface MenuService extends IService<MenuEntity> {
     List<MenuEntity> getMenuList();
 
     /**
-     * 新增子菜单
+     * 新增菜单
      * @param menuDTO
      */
-    void saveOrUpdateChildrenMenu(MenuDTO menuDTO);
+    void saveOrUpdateMenu(MenuDTO menuDTO);
+
+    /**
+     * 删除指定菜单
+     * @param id
+     */
+    void deleteMenu(Long id);
 }

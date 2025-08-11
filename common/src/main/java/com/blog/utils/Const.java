@@ -36,4 +36,8 @@ public class Const {
      * 过期时间
      */
     public static final Long EXPIRE_TIME = 60 * 60 * 24 * 7L;
+    /**
+     * 父级ID
+     */
+    public static final Long PARENT_ID = 0L;
 }
