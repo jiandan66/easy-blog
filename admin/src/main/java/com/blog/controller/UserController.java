@@ -34,6 +34,7 @@ public class UserController {
 
 
     @PostMapping(value = "/insertUser")
+    @RequiresPermissions("user:insertUser")
     @Operation(summary = "新增用户", description = "新增用户",
             parameters = {@Parameter(description = "用户数据", required = true, schema = @Schema(implementation = UserDTO.class))})
     public RestResponse<?> sendInsertMsg(@Valid @RequestBody UserDTO userDTO) {
@@ -41,6 +42,7 @@ public class UserController {
     }
 
     @PutMapping(value = "/updateUserByUserId")
+    @RequiresPermissions("user:updateUserByUserId")
     @Operation(summary = "修改用户", description = "修改用户",
             parameters = {@Parameter(description = "用户数据", required = true, schema = @Schema(implementation = UserDTO.class))})
     public RestResponse<?> updateUserByUserId(@Valid @RequestBody UserDTO userDTO) {
@@ -48,6 +50,7 @@ public class UserController {
     }
 
     @DeleteMapping(value = "/deleteUserByUserId")
+    @RequiresPermissions("user:deleteUserByUserId")
     @Operation(summary = "删除用户", description = "删除用户",
             parameters = {@Parameter(description = "用户id", required = true, in = ParameterIn.QUERY, schema = @Schema(type = "String"))})
     public RestResponse<?> deleteUserByUserId(@Valid @RequestParam String userId) {
@@ -55,6 +58,7 @@ public class UserController {
     }
 
     @PutMapping(value = "/enabledOrDisabledUser")
+    @RequiresPermissions("user:enabledOrDisabledUser")
     @Operation(summary = "启用或禁用用户", description = "启用或禁用用户",
             parameters = {@Parameter(description = "用户id", required = true, in = ParameterIn.QUERY, schema = @Schema(type = "String"))})
     public RestResponse<?> enabledOrDisabledUser(@Valid @RequestParam String userId) {
@@ -62,7 +66,7 @@ public class UserController {
     }
 
     @PostMapping(value = "/pageUser")
-    @RequiresPermissions("user:user:pageUser")
+    @RequiresPermissions("user:pageUser")
     @Operation(summary = "分页查询用户列表", description = "分页查询用户列表",
             parameters = {@Parameter(description = "分页查询对象", required = true, schema = @Schema(implementation = UserQuery.class))})
     public RestResponse<?> pageUser(@Valid @RequestBody UserQuery userQuery) {

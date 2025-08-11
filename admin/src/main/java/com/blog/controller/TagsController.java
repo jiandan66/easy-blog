@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -32,6 +33,7 @@ public class TagsController {
 
 
     @PostMapping(value = "/insertTag")
+    @RequiresPermissions("tags:insertTag")
     @Operation(summary = "新增标签", description = "新增标签",
             parameters = {@Parameter(description = "标签数据", required = true, schema = @Schema(implementation = TagDTO.class))})
     public RestResponse<?> sendInsertMsg(@Valid @RequestBody TagDTO tagDTO) {
@@ -39,6 +41,7 @@ public class TagsController {
     }
 
     @PutMapping(value = "/updateTag")
+    @RequiresPermissions("tags:updateTag")
     @Operation(summary = "修改标签", description = "修改标签",
             parameters = {@Parameter(description = "标签数据", required = true, schema = @Schema(implementation = TagDTO.class))})
     public RestResponse<?> updateTag(@Valid @RequestBody TagDTO tagDTO) {
@@ -46,6 +49,7 @@ public class TagsController {
     }
 
     @DeleteMapping(value = "/deleteTag")
+    @RequiresPermissions("tags:deleteTag")
     @Operation(summary = "删除标签", description = "删除标签",
             parameters = {@Parameter(description = "标签id", required = true, in = ParameterIn.QUERY, schema = @Schema(type = "String"))})
     public RestResponse<?> deleteUserByUserId(@Valid @RequestParam String tagId) {
@@ -53,6 +57,7 @@ public class TagsController {
     }
 
     @GetMapping(value = "/listTagByTagName")
+    @RequiresPermissions("tags:listTagByTagName")
     @Operation(summary = "根据名称获取标签", description = "根据名称获取标签",
             parameters = {@Parameter(description = "标签名称", required = true, in = ParameterIn.QUERY, schema = @Schema(type = "String"))})
     public RestResponse<?> listTagByTagName(@Valid @RequestParam String tagName) {
@@ -60,6 +65,7 @@ public class TagsController {
     }
 
     @PostMapping(value = "/pageTag")
+    @RequiresPermissions("tags:pageTag")
     @Operation(summary = "分页查询标签列表", description = "分页查询标签列表",
             parameters = {@Parameter(description = "分页查询对象", required = true, schema = @Schema(implementation = TagQuery.class))})
     public RestResponse<?> pageTag(@Valid @RequestBody TagQuery tagQuery) {

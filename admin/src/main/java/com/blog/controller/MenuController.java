@@ -38,7 +38,7 @@ public class MenuController extends BaseController {
      * @return
      */
     @GetMapping("list")
-    @RequiresPermissions("menu:user:list")
+    @RequiresPermissions("menu:list")
     @Operation(summary = "菜单列表", description = "菜单列表")
     public RestResponse<?> userList() {
         List<MenuVO> userMenuList = menuService.getMenuList();
@@ -51,7 +51,7 @@ public class MenuController extends BaseController {
      * @return
      */
     @PostMapping("saveOrUpdate")
-    @RequiresPermissions("menu:user:saveOrUpdate")
+    @RequiresPermissions("menu:saveOrUpdate")
     @Operation(summary = "新增or更新菜单", description = "新增or更新菜单",
             parameters = {@Parameter(description = "菜单数据", required = true, schema = @Schema(implementation = MenuDTO.class))})
     public RestResponse<?> saveOrUpdate(@RequestBody MenuDTO menuDTO) {
@@ -65,7 +65,7 @@ public class MenuController extends BaseController {
      * @return
      */
     @GetMapping("delete/{id}")
-    @RequiresPermissions("menu:user:delete")
+    @RequiresPermissions("menu:delete")
     @Operation(summary = "删除菜单", description = "删除菜单",
             parameters = {@Parameter(description = "菜单id", required = true, in = ParameterIn.QUERY, schema = @Schema(type = "Long"))})
     public RestResponse<?> delete(@PathVariable("id") Long id) {

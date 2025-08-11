@@ -21,7 +21,7 @@ public class MenuVO implements Serializable {
     /**
      * 父级id 一级为0
      */
-    private Long parentId;
+    private String parentId;
 
     /**
      * 菜单名称
@@ -59,7 +59,7 @@ public class MenuVO implements Serializable {
      */
     private String parentName;
 
-    private List<?> list;
+    private List<MenuVO> list;
 
-    private List<?> buttonList;
+    private List<MenuVO> buttonList;
 }

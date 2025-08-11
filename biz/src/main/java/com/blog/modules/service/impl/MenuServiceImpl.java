@@ -34,34 +34,64 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuEntity> impleme
 
     @Override
     public List<MenuVO> getMenuList() {
-        //获取所有菜单数据 并根据sort升序
+        // 获取所有菜单数据并根据 sort 升序
         List<MenuEntity> list = this.lambdaQuery().orderByAsc(MenuEntity::getSort).list();
-        //获取所有目录数据
-        List<MenuEntity> catalogList = list.stream().filter(menu -> menu.getType() == MenuTypeEnum.CATALOG.getValue()).toList();
-        //获取所有菜单数据
-        List<MenuEntity> menuList = list.stream().filter(menu -> menu.getType() == MenuTypeEnum.MENU.getValue()).toList();
-        //获取所有按钮数据
-        List<MenuEntity> buttonList = list.stream().filter(menu -> menu.getType() == MenuTypeEnum.BUTTON.getValue()).toList();
+
+        // 获取所有目录数据
+        List<MenuEntity> catalogList = list.stream()
+                .filter(menu -> menu.getType() == MenuTypeEnum.CATALOG.getValue())
+                .toList();
+
+        // 获取所有菜单数据
+        List<MenuEntity> menuList = list.stream()
+                .filter(menu -> menu.getType() == MenuTypeEnum.MENU.getValue())
+                .toList();
+
+        // 获取所有按钮数据
+        List<MenuEntity> buttonList = list.stream()
+                .filter(menu -> menu.getType() == MenuTypeEnum.BUTTON.getValue())
+                .toList();
 
         Map<Long, List<MenuEntity>> menuMap = menuList.stream()
                 .collect(Collectors.groupingBy(MenuEntity::getParentId));
 
         Map<Long, List<MenuEntity>> buttonMap = buttonList.stream()
                 .collect(Collectors.groupingBy(MenuEntity::getParentId));
+
         ArrayList<MenuVO> arrayList = new ArrayList<>();
         for (MenuEntity catalog : catalogList) {
             MenuVO menuVO = new MenuVO();
+            // 获取当前目录的子菜单
             List<MenuEntity> childMenus = menuMap.getOrDefault(catalog.getId(), List.of());
+            ArrayList<MenuVO> objectArrayList = new ArrayList<>();
             for (MenuEntity menu : childMenus) {
                 List<MenuEntity> childButtons = buttonMap.getOrDefault(menu.getId(), List.of());
-                menu.setList(childButtons);
+                MenuVO childMenuVO = new MenuVO();
+                BeanUtils.copyProperties(menu, childMenuVO);
+                childMenuVO.setId(menu.getId().toString());
+                childMenuVO.setParentId(menu.getParentId().toString());
+                ArrayList<MenuVO> buttonVOList = new ArrayList<>();
+                for (MenuEntity childButton : childButtons) {
+                    MenuVO childButtonVO = new MenuVO();
+                    BeanUtils.copyProperties(childButton, childButtonVO);
+                    childButtonVO.setId(childButton.getId().toString());
+                    childButtonVO.setParentId(childButton.getParentId().toString());
+                    buttonVOList.add(childButtonVO);
+                }
+                childMenuVO.setList(buttonVOList);
+                objectArrayList.add(childMenuVO);
             }
-            catalog.setList(childMenus);
+
+            // 复制目录属性
             BeanUtils.copyProperties(catalog, menuVO);
             menuVO.setId(catalog.getId().toString());
+            menuVO.setParentId(catalog.getParentId().toString());
+            menuVO.setList(objectArrayList);
             arrayList.add(menuVO);
         }
+
         return arrayList;
+
     }
 
     @Override
@@ -106,6 +136,9 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuEntity> impleme
         validateMenuName(menuDTO, type);
 
         MenuEntity menuEntity = BeanUtil.copyProperties(menuDTO, MenuEntity.class);
+        if (menuEntity.getId().equals(0L)) {
+            menuEntity.setId(null);
+        }
         menuEntity.setParentName(parentName);
         this.saveOrUpdate(menuEntity);
     }
