@@ -88,6 +88,6 @@ public class TagsServiceImpl extends ServiceImpl<TagsMapper, TagsEntity> impleme
     public IPage<?> pageTag(TagQuery tagQuery) {
         return PageResultsUtil.conversionResults(page(tagQuery.getPage(), new QueryWrapper<TagsEntity>().lambda()
                 .like(StrUtil.isNotBlank(tagQuery.getTagName()), TagsEntity::getTagName, tagQuery.getTagName())
-                .orderByAsc(TagsEntity::getCreateTime)), TagVO.class);
+                .orderByDesc(TagsEntity::getCreateTime)), TagVO.class);
     }
 }

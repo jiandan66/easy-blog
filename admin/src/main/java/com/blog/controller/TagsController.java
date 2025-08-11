@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
@@ -52,7 +53,7 @@ public class TagsController {
     @RequiresPermissions("tags:deleteTag")
     @Operation(summary = "删除标签", description = "删除标签",
             parameters = {@Parameter(description = "标签id", required = true, in = ParameterIn.QUERY, schema = @Schema(type = "String"))})
-    public RestResponse<?> deleteUserByUserId(@Valid @RequestParam String tagId) {
+    public RestResponse<?> deleteUserByUserId(@Valid @RequestParam @NotBlank(message = "标签id不能为空") String tagId) {
         return RestResponse.success(tagsService.deleteTag(tagId));
     }
 
@@ -60,7 +61,7 @@ public class TagsController {
     @RequiresPermissions("tags:listTagByTagName")
     @Operation(summary = "根据名称获取标签", description = "根据名称获取标签",
             parameters = {@Parameter(description = "标签名称", required = true, in = ParameterIn.QUERY, schema = @Schema(type = "String"))})
-    public RestResponse<?> listTagByTagName(@Valid @RequestParam String tagName) {
+    public RestResponse<?> listTagByTagName(@Valid @RequestParam  String tagName) {
         return RestResponse.success(tagsService.listTagByTagName(tagName));
     }
 

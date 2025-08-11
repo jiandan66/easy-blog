@@ -1,19 +1,10 @@
 package com.blog.modules.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 import com.blog.modules.entity.base.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import lombok.experimental.Accessors;
-
-import java.io.Serializable;
 
 /**
  * <p>
@@ -76,4 +67,13 @@ public class UserEntity extends BaseEntity {
     @TableField("user_status")
     @Schema(description = "用户状态")
     private String userStatus;
+
+    /**
+     * 删除标记
+     */
+    @TableLogic
+    @TableField("is_del")
+    @Schema(description = "删除标记")
+    private Integer isDel;
+
 }

@@ -19,4 +19,8 @@ public class TagDTO {
     @NotBlank(message = "标签名称不能为空！")
     private String tagName;
 
+    @Schema(description = "标签类型")
+    @NotBlank(message = "标签类型不能为空！")
+    private String tagType;
+
 }

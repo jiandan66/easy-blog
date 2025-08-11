@@ -10,16 +10,13 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class TagVO {
 
-    /**
-     * 标签id
-     */
     @Schema(description = "标签id")
     private String tagId;
-
-    /**
-     * 标签名称
-     */
+    
     @Schema(description = "标签名称")
     private String tagName;
+
+    @Schema(description = "标签类型")
+    private String tagType;
 
 }

@@ -18,13 +18,6 @@ public class BaseEntity<T> extends Model implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 删除标记
-     */
-    @TableLogic
-    @TableField("is_del")
-    @Schema(description = "删除标记")
-    private Integer isDel;
 
     /**
      * 创建人

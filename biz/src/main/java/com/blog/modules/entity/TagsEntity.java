@@ -1,9 +1,6 @@
 package com.blog.modules.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 import com.blog.modules.entity.base.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -21,13 +18,13 @@ import java.io.Serializable;
  * </p>
  *
  * @author hwk
- * @since 2025-08-10
+ * @since 2025-08-11
  */
 @Data
 @Builder
 @NoArgsConstructor
-@TableName("blog_tags")
 @AllArgsConstructor
+@TableName("blog_tags")
 @Accessors(chain = true)
 @EqualsAndHashCode(callSuper = true)
 @Schema(name = "TagsEntity", description = "标签表")
@@ -48,6 +45,22 @@ public class TagsEntity extends BaseEntity<TagsEntity> {
     @TableField("tag_name")
     @Schema(description = "标签名称")
     private String tagName;
+
+    /**
+     * 标签类型
+     */
+    @TableField("tag_type")
+    @Schema(description = "标签类型")
+    private String tagType;
+
+    /**
+     * 删除标记
+     */
+    @TableLogic
+    @TableField("is_del")
+    @Schema(description = "删除标记")
+    private Integer isDel;
+
 
     @Override
     public Serializable pkVal() {
