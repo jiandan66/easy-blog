@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.crypto.digest.BCrypt;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -42,8 +43,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
         UserEntity userEntity = BeanUtil.copyProperties(userDTO, UserEntity.class);
         userEntity.setUserId(IdUtil.getSnowflakeNextId());
         userEntity.setCreateTime(DateUtil.date().toLocalDateTime());
-        // 默认账户状态激活
-        userEntity.setUserStatus(UserStatusEnum.DISABLED.getValue());
+        String password = userDTO.getPassword();
+        if (StrUtil.isNotBlank(password)) {
+            String pwd = BCrypt.hashpw(password);
+            userEntity.setPassword(pwd);
+        }
         return save(userEntity);
     }
 
@@ -57,6 +61,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
     public Boolean updateUserByUserId(UserDTO userDTO) {
         UserEntity userEntity = BeanUtil.copyProperties(userDTO, UserEntity.class);
         userEntity.setUpdateTime(DateUtil.date().toLocalDateTime());
+        String password = userDTO.getPassword();
+        if (StrUtil.isNotBlank(password)) {
+            String pwd = BCrypt.hashpw(password);
+            userEntity.setPassword(pwd);
+        }
         return updateById(userEntity);
     }
 
@@ -109,6 +118,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
         return PageResultsUtil.ConversionResults(page(userQuery.getPage(), new QueryWrapper<UserEntity>()
                 .lambda()
                 .like(StrUtil.isNotBlank(userQuery.getNickname()), UserEntity::getNickname, userQuery.getNickname())
+                .like(StrUtil.isNotBlank(userQuery.getEmail()), UserEntity::getEmail, userQuery.getEmail())
                 .orderByDesc(UserEntity::getCreateTime)), UserVO.class);
     }
 

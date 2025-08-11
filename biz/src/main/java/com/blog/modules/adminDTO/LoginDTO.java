@@ -22,4 +22,12 @@ public class LoginDTO {
      * 邮箱验证码
      */
     private String emailCode;
+    /**
+     * uuid
+     */
+    private String uuid;
+    /**
+     * 图形验证码
+     */
+    private String kaptChaCode;
 }

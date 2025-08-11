@@ -44,10 +44,6 @@ public class UserDTO implements Serializable {
      */
     private String userStatus;
 
-    /**
-     * 删除标记
-     */
-    private String isDel;
 
 
 }

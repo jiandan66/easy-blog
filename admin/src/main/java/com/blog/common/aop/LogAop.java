@@ -88,7 +88,7 @@ public class LogAop {
      * execution 指定controller
      * !execution 排查指定controller下的方法
      */
-    @Pointcut("(execution(* com.nms.controller.*.*(..)))")
+    @Pointcut("(execution(* com.blog.controller.*.*(..)))")
     public void aopLogAspect() {
     }
 

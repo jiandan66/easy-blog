@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -61,6 +62,7 @@ public class UserController {
     }
 
     @PostMapping(value = "/pageUser")
+    @RequiresPermissions("user:user:pageUser")
     @Operation(summary = "分页查询用户列表", description = "分页查询用户列表",
             parameters = {@Parameter(description = "分页查询对象", required = true, schema = @Schema(implementation = UserQuery.class))})
     public RestResponse<?> pageUser(@Valid @RequestBody UserQuery userQuery) {

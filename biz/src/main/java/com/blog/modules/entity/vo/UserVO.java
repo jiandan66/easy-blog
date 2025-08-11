@@ -1,6 +1,9 @@
 package com.blog.modules.entity.vo;
 
+import com.alibaba.fastjson.annotation.JSONField;
+import com.alibaba.fastjson.serializer.ToStringSerializer;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -19,7 +22,7 @@ public class UserVO implements Serializable {
     /**
      * 用户id
      */
-    private Long userId;
+    private String userId;
 
     /**
      * 昵称
@@ -46,7 +49,7 @@ public class UserVO implements Serializable {
     /**
      * 删除标记
      */
-    private String deleteFlag;
+    private Integer isDel;
 
     /**
      * 创建人
