@@ -2,11 +2,19 @@ package com.blog.controller;
 
 
 import com.blog.modules.adminDTO.LoginDTO;
+import com.blog.modules.adminDTO.MenuDTO;
 import com.blog.modules.adminDTO.RegisterDTO;
 import com.blog.modules.adminVO.LoginVO;
 import com.blog.modules.service.AdminUserService;
 import com.blog.response.RestResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -19,8 +27,11 @@ import org.springframework.web.bind.annotation.*;
  * @author hwk
  * @since 2025-08-05
  */
+@Slf4j
 @RestController
 @RequestMapping("/user/")
+@RequiredArgsConstructor
+@Tag(name = "登录管理", description = "登录相关操作API")
 public class AdminUserController {
 
     @Resource
@@ -33,6 +44,8 @@ public class AdminUserController {
      * @return
      */
     @GetMapping("emailCode")
+    @Operation(summary = "发送验证码", description = "发送验证码",
+            parameters = {@Parameter(description = "邮箱", required = true, in = ParameterIn.QUERY, schema = @Schema(type = "String"))})
     public RestResponse<?> emailCode(@RequestParam String email) {
         adminUserService.sendEmailCode(email);
         return RestResponse.success();
@@ -45,6 +58,8 @@ public class AdminUserController {
      * @return
      */
     @PostMapping("register")
+    @Operation(summary = "注册", description = "注册",
+            parameters = {@Parameter(description = "注册", required = true, schema = @Schema(implementation = RegisterDTO.class))})
     public RestResponse<?> register(@RequestBody RegisterDTO registerDTO) {
         adminUserService.register(registerDTO);
         return RestResponse.success();
@@ -58,6 +73,8 @@ public class AdminUserController {
      */
 
     @PostMapping("login")
+    @Operation(summary = "登录", description = "登录",
+            parameters = {@Parameter(description = "登录", required = true, schema = @Schema(implementation = LoginDTO.class))})
     public RestResponse<?> login(@RequestBody LoginDTO loginDTO) {
         LoginVO login = adminUserService.login(loginDTO);
         return RestResponse.success(login);
@@ -71,6 +88,8 @@ public class AdminUserController {
      */
 
     @PostMapping("emailLogin")
+    @Operation(summary = "邮箱登录", description = "邮箱登录",
+            parameters = {@Parameter(description = "邮箱登录", required = true, schema = @Schema(implementation = LoginDTO.class))})
     public RestResponse<?> emailLogin(@RequestBody LoginDTO loginDTO) {
         LoginVO login = adminUserService.emailLogin(loginDTO);
         return RestResponse.success(login);
@@ -82,6 +101,8 @@ public class AdminUserController {
      * @param uuid
      */
     @GetMapping("captcha.jpg")
+    @Operation(summary = "图像验证码", description = "图像验证码",
+            parameters = {@Parameter(description = "UUID", required = true, in = ParameterIn.QUERY, schema = @Schema(type = "String"))})
     public RestResponse<?> captcha(String uuid) {
         String kaptChaImage = adminUserService.getKaptChaImage(uuid);
         return RestResponse.success(kaptChaImage);
