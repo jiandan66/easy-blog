@@ -115,7 +115,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
      */
     @Override
     public IPage<?> pageUser(UserQuery userQuery) {
-        return PageResultsUtil.ConversionResults(page(userQuery.getPage(), new QueryWrapper<UserEntity>()
+        return PageResultsUtil.conversionResults(page(userQuery.getPage(), new QueryWrapper<UserEntity>()
                 .lambda()
                 .like(StrUtil.isNotBlank(userQuery.getNickname()), UserEntity::getNickname, userQuery.getNickname())
                 .like(StrUtil.isNotBlank(userQuery.getEmail()), UserEntity::getEmail, userQuery.getEmail())

@@ -19,7 +19,7 @@ public class PageResultsUtil {
      * @param tClass 转换的类型
      * @return 转换后的分页结果
      */
-    public static IPage<?> ConversionResults(Page<?> page, Class tClass) {
+    public static IPage<?> conversionResults(Page<?> page, Class tClass) {
         List<?> records = page.getRecords();
         if (CollUtil.isNotEmpty(records)) {
             return page.setRecords(BeanUtil.copyToList(records, tClass));

@@ -68,7 +68,7 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, DictEntity> impleme
     @SuppressWarnings("unchecked")
     @Override
     public IPage<?> pageDict(DictQuery dictQuery) {
-        return PageResultsUtil.ConversionResults(this.page(dictQuery.getPage(), new LambdaQueryWrapper<DictEntity>()
+        return PageResultsUtil.conversionResults(this.page(dictQuery.getPage(), new LambdaQueryWrapper<DictEntity>()
                         .like(StrUtil.isNotBlank(dictQuery.getName()), DictEntity::getName, dictQuery.getName()))
                 , DictVO.class);
     }
