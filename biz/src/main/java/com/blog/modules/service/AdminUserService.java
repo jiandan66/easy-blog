@@ -25,9 +25,9 @@ public interface AdminUserService extends IService<AdminUserEntity> {
 
     /**
      * 发送邮箱验证码
-     * @param email
+     * @param loginDTO
      */
-    void sendEmailCode(String email);
+    void sendEmailCode(LoginDTO loginDTO);
 
     /**
      * 登录

@@ -30,4 +30,8 @@ public class LoginDTO {
      * 图形验证码
      */
     private String kaptChaCode;
+    /**
+     * 邮箱
+     */
+    private String email;
 }

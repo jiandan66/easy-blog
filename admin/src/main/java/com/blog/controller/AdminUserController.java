@@ -40,14 +40,14 @@ public class AdminUserController {
     /**
      * 发送邮箱验证码
      *
-     * @param email
+     * @param loginDTO
      * @return
      */
-    @GetMapping("emailCode")
+    @PostMapping("emailCode")
     @Operation(summary = "发送验证码", description = "发送验证码",
-            parameters = {@Parameter(description = "邮箱", required = true, in = ParameterIn.QUERY, schema = @Schema(type = "String"))})
-    public RestResponse<?> emailCode(@RequestParam String email) {
-        adminUserService.sendEmailCode(email);
+            parameters = {@Parameter(description = "发送验证码", required = true, schema = @Schema(implementation = LoginDTO.class))})
+    public RestResponse<?> emailCode(@RequestBody LoginDTO loginDTO) {
+        adminUserService.sendEmailCode(loginDTO);
         return RestResponse.success();
     }
 

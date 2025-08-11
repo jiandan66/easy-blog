@@ -124,7 +124,16 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
     }
 
     @Override
-    public void sendEmailCode(String email) {
+    public void sendEmailCode(LoginDTO loginDTO) {
+        String email = loginDTO.getEmail();
+        String uuid = loginDTO.getUuid();
+        String kaptChaCode = loginDTO.getKaptChaCode();
+        if (!jedisUtil.exists(RedisKey.IMG_CODE + uuid)) {
+            throw new ServiceException("验证码已过期");
+        }
+        if (!kaptChaCode.toUpperCase().equals(jedisUtil.get(RedisKey.IMG_CODE + uuid))) {
+            throw new ServiceException("图像验证码错误");
+        }
         if (StrUtil.isEmpty(email)) {
             throw new ServiceException("邮箱不能为空");
         }
