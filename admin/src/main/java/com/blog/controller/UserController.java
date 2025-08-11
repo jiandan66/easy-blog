@@ -1,4 +1,4 @@
-package com.blog.modules.controller;
+package com.blog.controller;
 
 import com.blog.modules.entity.dto.UserDTO;
 import com.blog.modules.entity.query.UserQuery;
