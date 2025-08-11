@@ -1,18 +1,22 @@
-package com.blog.modules.adminDTO;
-
+package com.blog.modules.entity.vo;
 
 import lombok.Data;
 
+import java.io.Serializable;
+import java.util.List;
+
 /**
- * @Description: 菜单入参
+ * @Description:
  * @Author: hwk
- * @Date: 2025-08-08 15:21
+ * @Date: 2025-08-11 15:44
  * @Version: 1.0
  **/
 @Data
-public class MenuDTO {
+public class MenuVO implements Serializable {
 
-    private Long id;
+    private static final long serialVersionUID = 1L;
+
+    private String id;
 
     /**
      * 父级id 一级为0
@@ -32,7 +36,6 @@ public class MenuDTO {
     /**
      * 类型   0：目录   1：菜单   2：按钮
      */
-
     private Integer type;
 
     /**
@@ -50,4 +53,13 @@ public class MenuDTO {
      */
     private Integer sort;
 
+
+    /**
+     * 父菜单名称
+     */
+    private String parentName;
+
+    private List<?> list;
+
+    private List<?> buttonList;
 }

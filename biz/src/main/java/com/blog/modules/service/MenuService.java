@@ -1,8 +1,9 @@
 package com.blog.modules.service;
 
-import com.blog.modules.adminDTO.MenuDTO;
 import com.blog.modules.entity.MenuEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.blog.modules.entity.dto.MenuDTO;
+import com.blog.modules.entity.vo.MenuVO;
 
 import java.util.List;
 
@@ -20,7 +21,7 @@ public interface MenuService extends IService<MenuEntity> {
      *
      * @return List
      */
-    List<MenuEntity> getMenuList();
+    List<MenuVO> getMenuList();
 
     /**
      * 新增菜单

@@ -1,8 +1,7 @@
 package com.blog.controller;
 
-import com.blog.modules.adminDTO.MenuDTO;
-import com.blog.modules.entity.MenuEntity;
-import com.blog.modules.entity.dto.TagDTO;
+import com.blog.modules.entity.dto.MenuDTO;
+import com.blog.modules.entity.vo.MenuVO;
 import com.blog.modules.service.MenuService;
 import com.blog.response.RestResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -42,7 +41,7 @@ public class MenuController extends BaseController {
     @RequiresPermissions("menu:user:list")
     @Operation(summary = "菜单列表", description = "菜单列表")
     public RestResponse<?> userList() {
-        List<MenuEntity> userMenuList = menuService.getMenuList();
+        List<MenuVO> userMenuList = menuService.getMenuList();
         return RestResponse.success(userMenuList);
     }
 

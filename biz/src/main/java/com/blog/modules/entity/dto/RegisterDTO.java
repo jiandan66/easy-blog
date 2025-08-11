@@ -1,4 +1,4 @@
-package com.blog.modules.adminDTO;
+package com.blog.modules.entity.dto;
 
 import lombok.Data;
 

@@ -14,7 +14,7 @@ public class TagVO {
      * 标签id
      */
     @Schema(description = "标签id")
-    private Long tagId;
+    private String tagId;
 
     /**
      * 标签名称

@@ -1,12 +1,10 @@
 package com.blog.modules.service;
 
-import com.blog.modules.adminDTO.LoginDTO;
-import com.blog.modules.adminDTO.RegisterDTO;
-import com.blog.modules.adminVO.LoginVO;
 import com.blog.modules.entity.AdminUserEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
-
-import java.awt.image.BufferedImage;
+import com.blog.modules.entity.dto.LoginDTO;
+import com.blog.modules.entity.dto.RegisterDTO;
+import com.blog.modules.entity.vo.LoginVO;
 
 /**
  * <p>

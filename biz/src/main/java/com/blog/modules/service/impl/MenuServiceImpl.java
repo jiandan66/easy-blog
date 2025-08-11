@@ -4,17 +4,18 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.blog.enums.MenuTypeEnum;
 import com.blog.exception.ServiceException;
-import com.blog.modules.adminDTO.MenuDTO;
 import com.blog.modules.entity.MenuEntity;
-import com.blog.modules.entity.UserEntity;
+import com.blog.modules.entity.dto.MenuDTO;
+import com.blog.modules.entity.vo.MenuVO;
 import com.blog.modules.mapper.MenuMapper;
 import com.blog.modules.service.MenuService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.blog.utils.Const;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collection;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -32,7 +33,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuEntity> impleme
 
 
     @Override
-    public List<MenuEntity> getMenuList() {
+    public List<MenuVO> getMenuList() {
         //获取所有菜单数据 并根据sort升序
         List<MenuEntity> list = this.lambdaQuery().orderByAsc(MenuEntity::getSort).list();
         //获取所有目录数据
@@ -47,16 +48,20 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuEntity> impleme
 
         Map<Long, List<MenuEntity>> buttonMap = buttonList.stream()
                 .collect(Collectors.groupingBy(MenuEntity::getParentId));
-
+        ArrayList<MenuVO> arrayList = new ArrayList<>();
         for (MenuEntity catalog : catalogList) {
+            MenuVO menuVO = new MenuVO();
             List<MenuEntity> childMenus = menuMap.getOrDefault(catalog.getId(), List.of());
             for (MenuEntity menu : childMenus) {
                 List<MenuEntity> childButtons = buttonMap.getOrDefault(menu.getId(), List.of());
                 menu.setList(childButtons);
             }
             catalog.setList(childMenus);
+            BeanUtils.copyProperties(catalog, menuVO);
+            menuVO.setId(catalog.getId().toString());
+            arrayList.add(menuVO);
         }
-        return catalogList;
+        return arrayList;
     }
 
     @Override

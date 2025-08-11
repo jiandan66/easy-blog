@@ -1,4 +1,4 @@
-package com.blog.modules.adminVO;
+package com.blog.modules.entity.vo;
 
 import com.blog.modules.entity.MenuEntity;
 import lombok.Data;

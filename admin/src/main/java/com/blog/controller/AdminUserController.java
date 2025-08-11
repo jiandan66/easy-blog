@@ -1,10 +1,9 @@
 package com.blog.controller;
 
 
-import com.blog.modules.adminDTO.LoginDTO;
-import com.blog.modules.adminDTO.MenuDTO;
-import com.blog.modules.adminDTO.RegisterDTO;
-import com.blog.modules.adminVO.LoginVO;
+import com.blog.modules.entity.dto.LoginDTO;
+import com.blog.modules.entity.dto.RegisterDTO;
+import com.blog.modules.entity.vo.LoginVO;
 import com.blog.modules.service.AdminUserService;
 import com.blog.response.RestResponse;
 import io.swagger.v3.oas.annotations.Operation;
