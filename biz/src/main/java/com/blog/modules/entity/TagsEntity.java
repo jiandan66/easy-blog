@@ -26,7 +26,7 @@ import java.io.Serializable;
 @Data
 @Builder
 @NoArgsConstructor
-@TableName("tags")
+@TableName("blog_tags")
 @AllArgsConstructor
 @Accessors(chain = true)
 @EqualsAndHashCode(callSuper = true)

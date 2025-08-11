@@ -26,7 +26,7 @@ import java.io.Serializable;
 @Data
 @Builder
 @NoArgsConstructor
-@TableName("user")
+@TableName("blog_user")
 @AllArgsConstructor
 @Accessors(chain = true)
 @EqualsAndHashCode(callSuper = true)
