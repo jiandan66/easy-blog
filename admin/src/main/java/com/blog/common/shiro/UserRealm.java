@@ -57,14 +57,12 @@ public class UserRealm extends AuthorizingRealm {
      */
     @Override
     protected AuthorizationInfo doGetAuthorizationInfo(PrincipalCollection principalCollection) {
-        log.info("===================开始授权===================");
         //获取当前用户
         AdminUserEntity userEntity = (AdminUserEntity) principalCollection.getPrimaryPrincipal();
         SimpleAuthorizationInfo simpleAuthorizationInfo = new SimpleAuthorizationInfo();
         //用户的所有权限列表
         Set<String> userPermissions = userMenuService.getUserPermissions(userEntity.getId());
         simpleAuthorizationInfo.addStringPermissions(userPermissions);
-        log.info("===================结束授权===================");
         return simpleAuthorizationInfo;
     }
 
@@ -76,7 +74,6 @@ public class UserRealm extends AuthorizingRealm {
      */
     @Override
     protected AuthenticationInfo doGetAuthenticationInfo(AuthenticationToken authenticationToken) {
-        log.info("===================开始登录认证===================");
         String token = authenticationToken.getCredentials().toString();
         String userId = JwtUtils.getUserId(token);
         if (StringUtils.isBlank(userId)) {
@@ -93,7 +90,6 @@ public class UserRealm extends AuthorizingRealm {
         if (userEntity.getUserStatus().equals(AdminUserStatus.ERR.getValue())) {
             throw new ServiceException("账号已被冻结,请联系管理员!");
         }
-        log.info("===================结束登录认证===================");
         return new SimpleAuthenticationInfo(userEntity, token, getName());
     }
 
