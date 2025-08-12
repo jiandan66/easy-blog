@@ -46,7 +46,7 @@ public class ArticleController {
         return RestResponse.success(articleService.updateArticle(articleDTO));
     }
 
-    @PutMapping(value = "/deleteArticle")
+    @DeleteMapping(value = "/deleteArticle")
     @RequiresPermissions("article:deleteArticle")
     @Operation(summary = "删除文章", description = "删除文章",
             parameters = {@Parameter(description = "文章id", required = true, schema = @Schema(implementation = String.class))})
