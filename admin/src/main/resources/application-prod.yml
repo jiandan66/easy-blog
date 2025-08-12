@@ -19,7 +19,7 @@ spring:
 
   data:
     redis:
-      database: 20
+      database: 15
       host: 120.27.153.84
       port: 6379
       username:

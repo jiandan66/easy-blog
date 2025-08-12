@@ -124,7 +124,6 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
 
     @Override
     public void sendEmailCode(LoginDTO loginDTO) {
-        this.checkCode(loginDTO.getUuid(), loginDTO.getKaptChaCode());
         String email = loginDTO.getEmail();
         if (StrUtil.isEmpty(email)) {
             throw new ServiceException("邮箱不能为空");
@@ -132,6 +131,12 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         if (!Validator.isEmail(email)) {
             throw new ServiceException("邮箱格式错误");
         }
+        long count = this.count(new LambdaQueryWrapper<AdminUserEntity>()
+                .eq(AdminUserEntity::getEmail, email));
+        if (count <= 0) {
+            throw new ServiceException("邮箱不存在");
+        }
+        this.checkCode(loginDTO.getUuid(), loginDTO.getKaptChaCode());
         String emailCode = RandomUtil.randomNumbers(Const.EMAIL_CODE_LENGTH);
         jedisUtil.set(RedisKey.REGISTER_CODE + email, emailCode, Const.EMAIL_CODE_EXP);
         boolean sendMail = mailService.sendMail(email, "注册验证码", "验证码：" + emailCode);
