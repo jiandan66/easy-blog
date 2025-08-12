@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.modules.mapper.LinkExchangeMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.blog.modules.entity.LinkExchangeEntity">
+        <id column="link_id" property="linkId" />
+        <result column="create_by" property="createBy" />
+        <result column="create_time" property="createTime" />
+        <result column="update_by" property="updateBy" />
+        <result column="update_time" property="updateTime" />
+        <result column="link_title" property="linkTitle" />
+        <result column="link_url" property="linkUrl" />
+        <result column="link_icon" property="linkIcon" />
+        <result column="link_state" property="linkState" />
+        <result column="is_del" property="isDel" />
+    </resultMap>
+
+</mapper>

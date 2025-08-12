@@ -27,8 +27,9 @@ public class CodeGenerator {
 //        tables.add("blog_dict");
 //        tables.add("blog_menu");
 //        tables.add("blog_user_menu");
-        tables.add("blog_tags_article");
+//        tables.add("blog_tags_article");
 //        tables.add("blog_article");
+        tables.add("blog_link_exchange");
 
         FastAutoGenerator.create("jdbc:mysql://120.27.153.84:3306/easy_blog", "root", "hwk!@#123456")
                 .globalConfig(builder -> {
