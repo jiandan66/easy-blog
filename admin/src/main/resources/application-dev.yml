@@ -17,6 +17,10 @@ spring:
       #连接池名称
       pool-name: HikariCP
 
+  servlet:
+    multipart:
+      max-file-size: 10GB
+      max-request-size: 10GB
 
   data:
     redis:
@@ -34,3 +38,13 @@ spring:
           max-idle: 10      # 连接池中的最大空闲连接
           min-idle: 0       # 连接池中的最小空闲连接
 
+file:
+  # 存储类型
+  storageType: "aliyun"
+  aliyun:
+    accessKeyID:
+    accessKeySecret:
+    # 端点
+    endpoint: oss-cn-qingdao.aliyuncs.com
+    # 存储桶名,必须提前创建
+    bucketName: yc0111
