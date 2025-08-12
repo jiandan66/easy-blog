@@ -39,6 +39,7 @@ public class TagsServiceImpl extends ServiceImpl<TagsMapper, TagsEntity> impleme
     public Boolean insertTag(TagDTO tag) {
         TagsEntity tagsEntity = TagsEntity.builder().tagName(tag.getTagName()).build();
         tagsEntity.setTagId(IdUtil.getSnowflakeNextId());
+        tagsEntity.setTagType(tag.getTagType());
 //        tagsEntity.setCreateBy(Optional.ofNullable(HttpContext.getUser()).orElse(new AdminUserEntity()).getId());
         return tagsEntity.insert();
     }
@@ -52,6 +53,7 @@ public class TagsServiceImpl extends ServiceImpl<TagsMapper, TagsEntity> impleme
     @Override
     public Boolean updateTag(TagDTO tag) {
         TagsEntity tagsEntity = BeanUtil.copyProperties(tag, TagsEntity.class);
+        tagsEntity.setTagType(tag.getTagType());
         return tagsEntity.updateById();
     }
 

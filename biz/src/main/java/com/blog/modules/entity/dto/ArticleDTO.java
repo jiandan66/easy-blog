@@ -4,6 +4,7 @@ package com.blog.modules.entity.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -30,6 +31,10 @@ public class ArticleDTO {
     @Schema(description = "标题")
     private String title;
 
+    @NotNull(message = "状态不能为空！")
+    @Schema(description = "状态")
+    private Integer status;
+
     @NotBlank(message = "内容不能为空！")
     @Schema(description = "内容")
     private String content;
@@ -39,6 +44,6 @@ public class ArticleDTO {
 
     @NotEmpty(message = "关联标签不能为空！")
     @Schema(description = "标签id列表")
-    private Set<Long> tagId;
+    private Set<String> tagId;
 
 }

@@ -62,4 +62,12 @@ public class ArticleController {
         return RestResponse.success(articleService.pageArticle(articleQuery));
     }
 
+    @GetMapping(value = "/getArticleById")
+    @RequiresPermissions("article:getArticleById")
+    @Operation(summary = "文章详情", description = "文章详情",
+            parameters = {@Parameter(description = "文章ID", required = true, schema = @Schema(implementation = String.class))})
+    public RestResponse<?> getArticleById(@RequestParam @NotBlank(message = "文章id不能为空") String articleId) {
+        return RestResponse.success(articleService.getArticleById(articleId));
+    }
+
 }

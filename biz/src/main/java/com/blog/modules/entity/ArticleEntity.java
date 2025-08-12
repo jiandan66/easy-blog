@@ -63,11 +63,12 @@ public class ArticleEntity extends BaseEntity<ArticleEntity> {
     private String frontCover;
 
     /**
-     * 标签id
+     * 状态 0草稿 1发布 2下架
      */
-    @TableField("tag_id")
-    @Schema(description = "标签id")
-    private Long tagId;
+    @TableField("status")
+    @Schema(description = "状态 0草稿 1发布 2下架")
+    private Integer status;
+
 
     /**
      * 删除标记

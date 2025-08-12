@@ -39,7 +39,7 @@ public class TagsArticleServiceImpl extends ServiceImpl<TagsArticleMapper, TagsA
         deleteTagsArticle(String.valueOf(tagsArticleDTO.getArticleId()));
         List<TagsArticleEntity> tagsArticleEntities = new ArrayList<>();
         tagsArticleDTO.getTagId().forEach(tagId ->
-                tagsArticleEntities.add(TagsArticleEntity.builder().tagId(tagId)
+                tagsArticleEntities.add(TagsArticleEntity.builder().tagId(Long.valueOf(tagId))
                         .articleId(tagsArticleDTO.getArticleId()).build()));
         return this.saveBatch(tagsArticleEntities);
     }

@@ -25,7 +25,7 @@ public class TagsArticleDTO {
 
     @NotEmpty(message = "关联标签不能为空！")
     @Schema(description = "标签id列表")
-    private Set<Long> tagId;
+    private Set<String> tagId;
 
     @NotNull(message = "文章id不能为空")
     @Schema(description = "文章id")

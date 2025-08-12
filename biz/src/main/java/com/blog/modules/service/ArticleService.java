@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.blog.modules.entity.ArticleEntity;
 import com.blog.modules.entity.dto.ArticleDTO;
 import com.blog.modules.entity.query.ArticleQuery;
+import com.blog.modules.entity.vo.ArticleVO;
 
 /**
  * <p>
@@ -47,5 +48,12 @@ public interface ArticleService extends IService<ArticleEntity> {
      * @return 分页文章数据
      */
     IPage<?> pageArticle(ArticleQuery articleQuery);
+
+    /**
+     * 获取文章详情
+     * @param articleId
+     * @return
+     */
+    ArticleVO getArticleById(String articleId);
 
 }
