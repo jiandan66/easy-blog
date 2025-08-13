@@ -12,6 +12,4 @@ public class GlobalConstant {
     public static final String YES_NO_NO = "0";
     //是 default
     public static final String YES_NO_YES = "1";
-    // 默认存储桶名
-    public static final String DEFAULT_BUCKET_NAME = "blog";
 }

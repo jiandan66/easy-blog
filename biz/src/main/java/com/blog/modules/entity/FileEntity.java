@@ -1,17 +1,9 @@
 package com.blog.modules.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableLogic;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 import com.blog.modules.entity.base.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import lombok.experimental.Accessors;
 
 import java.io.Serializable;
@@ -96,7 +88,7 @@ public class FileEntity extends BaseEntity<FileEntity> {
     /**
      * 文件摘要
      */
-    @TableField("file_sha")
+    @TableField(value = "file_sha", fill = FieldFill.INSERT_UPDATE)
     @Schema(description = "文件摘要")
     private String fileSha;
 
