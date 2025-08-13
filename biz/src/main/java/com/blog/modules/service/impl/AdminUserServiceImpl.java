@@ -151,7 +151,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         String account = loginDTO.getAccount();
         String password = loginDTO.getPwd();
         if (StrUtil.isEmpty(account) || StrUtil.isEmpty(password)) {
-            throw new ServiceException("账户或密码不能为空");
+            throw new ServiceException("账号或密码不能为空");
         }
         AdminUserEntity adminUserEntity = this.getOne(new LambdaQueryWrapper<AdminUserEntity>()
                 .eq(AdminUserEntity::getEmail, account)
