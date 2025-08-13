@@ -33,6 +33,13 @@ spring:
           max-idle: 10      # 连接池中的最大空闲连接
           min-idle: 0       # 连接池中的最小空闲连接
 
+springdoc:
+  api-docs:
+    enabled: false
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: false
+    path: /swagger-ui.html
 
 
 aliyun:

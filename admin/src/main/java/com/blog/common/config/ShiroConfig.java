@@ -62,6 +62,9 @@ public class ShiroConfig {
         filterMap.put("/user/captcha.jpg", "anon");
         filterMap.put("/user/checkCode", "anon");
         filterMap.put("/swagger-ui/**", "anon");
+        filterMap.put("/doc.html", "anon");
+        filterMap.put("doc.html", "anon");
+        filterMap.put("/webjars/**", "anon");
         filterMap.put("/**", "jwt");
         shiroFilter.setFilterChainDefinitionMap(filterMap);
 

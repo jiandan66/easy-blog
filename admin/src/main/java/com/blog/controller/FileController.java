@@ -1,8 +1,6 @@
-package com.blog.modules.controller;
+package com.blog.controller;
 
 import com.blog.modules.entity.query.FileQuery;
-import com.blog.modules.service.FileService;
-import com.blog.modules.service.FileUploaderStrategy;
 import com.blog.modules.utils.FileUtils;
 import com.blog.response.RestResponse;
 import io.swagger.v3.oas.annotations.Operation;
