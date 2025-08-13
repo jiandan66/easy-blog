@@ -39,8 +39,8 @@ spring:
           min-idle: 0       # 连接池中的最小空闲连接
 
 blog:
-  # 存储类型
-  storageType: "aliyun"
+  # 存储类型,目前支持：aliyun,minio
+  storageType: "minio"
   # 存储桶名,不存在则会自动新增，
   # 阿里Bucket 命名规范：1)只能包括小写字母，数字和短横线（-）；2)必须以小写字母或者数字开头；3)长度必须在 3-63 字节之间。
   bucketName: easy-blog
@@ -55,8 +55,8 @@ aliyun:
 minio:
   # ip地址
   endpoint: 120.27.153.84
-  # 端口号
-  port: 9001
+  # 端口号,API端口，非管理端口
+  port: 9000
   accessKey: easy
   secretKey: hwk123456
   # 如果是true，则用的是https而不是http,默认值是true。

@@ -2,6 +2,9 @@ package com.blog.modules.service.impl;
 
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.blog.exception.ServiceException;
 import com.blog.modules.config.AliyunConfig;
 import com.blog.modules.entity.dto.FileDTO;
@@ -15,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
 
 /**
  * 阿里云文件上传接口
@@ -60,5 +64,34 @@ public class AliyunUploader implements FileUploaderStrategy {
         FileVO fileVO = BeanUtil.copyProperties(fileDTO, FileVO.class);
         fileVO.setFileUrl("https://" + fileDTO.getBucketName() + "." + aliyunConfig.getEndpoint() + "/" + fileDTO.getFilePath() + fileDTO.getFileName());
         return fileVO;
+    }
+
+    /**
+     * 文件DTO转换成文件VO
+     *
+     * @param fileDTOList 文件DTO列表
+     * @return 文件列表
+     */
+    @Override
+    public List<FileVO> fileDTOToFileVO(List<FileDTO> fileDTOList) {
+        List<FileVO> fileVOList = BeanUtil.copyToList(fileDTOList, FileVO.class);
+        fileVOList.forEach(file ->
+                file.setFileUrl("https://" + file.getBucketName() + "." + aliyunConfig.getEndpoint() + "/" + file.getFilePath() + file.getFileName()));
+        return fileVOList;
+    }
+
+
+
+    /**
+     * 更新文件url
+     *
+     * @param fileVOList 文件列表
+     * @return 文件列表
+     */
+    @Override
+    public List<FileVO> updateFileUrl(List<FileVO> fileVOList) {
+        fileVOList.forEach(file ->
+                file.setFileUrl("https://" + file.getBucketName() + "." + aliyunConfig.getEndpoint() + "/" + file.getFilePath() + file.getFileName()));
+        return fileVOList;
     }
 }

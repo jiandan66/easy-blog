@@ -1,17 +1,18 @@
 package com.blog.modules.controller;
 
+import com.blog.modules.entity.query.FileQuery;
+import com.blog.modules.service.FileService;
+import com.blog.modules.service.FileUploaderStrategy;
 import com.blog.modules.utils.FileUtils;
 import com.blog.response.RestResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -45,6 +46,14 @@ public class FileController {
     public RestResponse<?> switchStorageType(@RequestParam @NotBlank(message = "存储类型不能为空") String storageType) {
         fileUtils.switchStorageType(storageType);
         return RestResponse.success();
+    }
+
+    @PostMapping(value = "/pageFile")
+//    @RequiresPermissions("file:pageFile")
+    @Operation(summary = "分页查询文件列表", description = "分页查询文件列表",
+            parameters = {@Parameter(description = "分页查询对象", required = true, schema = @Schema(implementation = FileQuery.class))})
+    public RestResponse<?> pageFile(@Valid @RequestBody FileQuery fileQuery) {
+        return RestResponse.success(fileUtils.pageFile(fileQuery));
     }
 
 

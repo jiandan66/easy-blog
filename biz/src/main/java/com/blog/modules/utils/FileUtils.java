@@ -6,10 +6,12 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.digest.DigestUtil;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.blog.exception.ServiceException;
 import com.blog.modules.config.BlogConfig;
 import com.blog.modules.entity.FileEntity;
 import com.blog.modules.entity.dto.FileDTO;
+import com.blog.modules.entity.query.FileQuery;
 import com.blog.modules.entity.vo.FileVO;
 import com.blog.modules.service.FileService;
 import com.blog.modules.service.FileUploaderStrategy;
@@ -20,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -52,10 +55,7 @@ public class FileUtils {
      * @return 文件数据
      */
     public FileVO uploadFile(MultipartFile file, String fileSha) {
-        FileUploaderStrategy fileUploaderStrategy = uploaderMap.get(storageType);
-        if (fileUploaderStrategy == null) {
-            throw new ServiceException("不支持的存储类型: " + storageType);
-        }
+        FileUploaderStrategy fileUploaderStrategy = getFileUploaderStrategy();
         // 获取文件sha512
         String fileSha512 = getFileSha512(file, fileSha);
         // 判断文件书否已经上传
@@ -119,6 +119,29 @@ public class FileUtils {
         } catch (IOException e) {
             throw new ServiceException("读取文件失败，错误信息：" + e.getMessage());
         }
+    }
+
+    /**
+     * 分页查询文件
+     *
+     * @param fileQuery 查询参数
+     * @return 文件列表
+     */
+    public IPage<?> pageFile(FileQuery fileQuery) {
+        FileUploaderStrategy fileUploaderStrategy = getFileUploaderStrategy();
+        IPage iPage = fileService.pageFile(fileQuery);
+        List<FileVO> fileVOList = BeanUtil.copyToList(iPage.getRecords(), FileVO.class);
+        fileUploaderStrategy.updateFileUrl(fileVOList);
+        iPage.setRecords(fileVOList);
+        return iPage;
+    }
+
+    public FileUploaderStrategy getFileUploaderStrategy() {
+        FileUploaderStrategy fileUploaderStrategy = uploaderMap.get(storageType);
+        if (fileUploaderStrategy == null) {
+            throw new ServiceException("不支持的存储类型: " + storageType);
+        }
+        return fileUploaderStrategy;
     }
 
 
