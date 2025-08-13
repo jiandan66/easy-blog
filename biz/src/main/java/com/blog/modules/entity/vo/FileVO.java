@@ -42,6 +42,7 @@ public class FileVO {
 
     @Schema(description = "文件摘要")
     private String fileSha;
+
     @Schema(description = "文件URL")
     private String fileUrl;
 

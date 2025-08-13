@@ -13,14 +13,12 @@ import org.springframework.stereotype.Component;
  **/
 @Data
 @Component
-@ConfigurationProperties(prefix = "file.aliyun")
+@ConfigurationProperties(prefix = "aliyun")
 public class AliyunConfig {
 
     private String accessKeyId;
 
     private String accessKeySecret;
-
-    private String bucketName;
 
     private String endpoint;
 

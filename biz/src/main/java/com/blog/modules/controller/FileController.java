@@ -32,9 +32,11 @@ public class FileController {
 
     @PostMapping(value = "/uploadFile")
     @Operation(summary = "上传文件", description = "上传文件",
-            parameters = {@Parameter(description = "文件", required = true, schema = @Schema(implementation = MultipartFile.class))})
-    public RestResponse<?> uploadFile(@RequestParam("file") MultipartFile file) {
-        return RestResponse.success(fileUtils.uploadFile(file));
+            parameters = {@Parameter(description = "文件", name = "file", required = true, schema = @Schema(implementation = MultipartFile.class)),
+                    @Parameter(name = "fileSha", description = "文件sha", required = false, schema = @Schema(implementation = String.class))
+            })
+    public RestResponse<?> uploadFile(@RequestParam("file") MultipartFile file, @RequestParam(value = "fileSha", required = false) String fileSha) {
+        return RestResponse.success(fileUtils.uploadFile(file, fileSha));
     }
 
     @PostMapping(value = "/switchStorageType")
