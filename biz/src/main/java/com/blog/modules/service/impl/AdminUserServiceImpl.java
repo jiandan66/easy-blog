@@ -179,7 +179,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         // 保存登录记录
         AdminRecordEntity adminRecordEntity = new AdminRecordEntity();
         adminRecordEntity.setUserId(adminUserEntityId);
-        adminRecordEntity.setIpAddr(request.getRemoteAddr());
+        adminRecordEntity.setIpAddr(IPUtils.getIpAddr(request));
         adminRecordEntity.setLoginTime(now);
         adminRecordService.save(adminRecordEntity);
         adminUserEntity.setLastLoginTime(now);
