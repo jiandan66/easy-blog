@@ -1,5 +1,6 @@
 package com.blog.controller;
 
+import com.blog.modules.entity.MenuEntity;
 import com.blog.modules.entity.dto.MenuDTO;
 import com.blog.modules.entity.vo.MenuVO;
 import com.blog.modules.service.MenuService;
@@ -33,7 +34,7 @@ public class MenuController extends BaseController {
 
 
     /**
-     * 获取用户菜单
+     * 获取所有菜单
      *
      * @return
      */
@@ -43,6 +44,18 @@ public class MenuController extends BaseController {
     public RestResponse<?> userList() {
         List<MenuVO> userMenuList = menuService.getMenuList();
         return RestResponse.success(userMenuList);
+    }
+
+    /**
+     * 用户拥有的菜单
+     *
+     * @return
+     */
+    @GetMapping("menu")
+    public RestResponse<?> menu(Long userId) {
+        List<MenuEntity> userMenuList = menuService.getUserMenuList(userId);
+        return RestResponse.success().
+                put("userMenuList",userMenuList);
     }
 
     /**

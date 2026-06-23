@@ -1,9 +1,12 @@
 package com.blog.modules.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.blog.exception.ApiResponseCodeEnum;
+import com.blog.exception.ServiceException;
 import com.blog.modules.entity.AdminUserEntity;
 import com.blog.modules.entity.MenuEntity;
 import com.blog.modules.entity.UserMenuEntity;
+import com.blog.modules.entity.dto.UserMenuDTO;
 import com.blog.modules.mapper.UserMenuMapper;
 import com.blog.modules.service.AdminUserService;
 import com.blog.modules.service.MenuService;
@@ -11,6 +14,7 @@ import com.blog.modules.service.UserMenuService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.blog.enums.AdminUserEnum;
 import com.blog.enums.MenuTypeEnum;
+import com.blog.utils.SystemConst;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
@@ -133,7 +137,72 @@ public class UserMenuServiceImpl extends ServiceImpl<UserMenuMapper, UserMenuEnt
 
         return menuList;
     }
+    @Override
+    public void allotMenu(UserMenuDTO userMenuDTO) {
+        List<Long> menuIdList = userMenuDTO.getMenuIdList();
+        //获取选择的权限
+        if (menuIdList == null || menuIdList.isEmpty()) {
+            throw new ServiceException(ApiResponseCodeEnum.FAIL, "请选择菜单权限");
+        }
+        //检查权限是否越权
+        checkPrems(userMenuDTO);
+        //因为是修改所以需要先把所有的权限删除 然后在新增
+        baseMapper.delete(new LambdaQueryWrapper<UserMenuEntity>()
+                .eq(UserMenuEntity::getUserId, userMenuDTO.getUserId()));
+        //创建批量新增对象
+        List<UserMenuEntity> list = new ArrayList<>(menuIdList.size());
+        //循环list插入数据
+        for (Long menuId : menuIdList) {
+            UserMenuEntity userMenu = new UserMenuEntity();
+            userMenu.setMenuId(menuId);
+            userMenu.setUserId(Long.valueOf(userMenuDTO.getUserId()));
+            userMenu.setCreateUserId(userMenuDTO.getCreateUserId());
+            list.add(userMenu);
+        }
+        this.saveBatch(list);
+    }
 
+    @Override
+    public void updateMenu(UserMenuDTO userMenuDTO) {
+        //检查权限是否越权
+        checkPrems(userMenuDTO);
+        //因为是修改所以需要先把所有的权限删除 然后在新增
+        baseMapper.delete(new LambdaQueryWrapper<UserMenuEntity>()
+                .eq(UserMenuEntity::getUserId, userMenuDTO.getUserId()));
+
+        //获取选择的权限
+        List<Long> menuIdList = userMenuDTO.getMenuIdList();
+        //创建批量新增对象
+        List<UserMenuEntity> list = new ArrayList<>(menuIdList.size());
+        //循环list插入数据
+        for (Long menuId : menuIdList) {
+            UserMenuEntity userMenu = new UserMenuEntity();
+            userMenu.setMenuId(menuId);
+            userMenu.setUserId(Long.valueOf(userMenuDTO.getUserId()));
+            userMenu.setCreateUserId(userMenuDTO.getCreateUserId());
+            list.add(userMenu);
+        }
+        saveBatch(list);
+    }
+
+    /**
+     * 检查权限是否越权
+     */
+    private void checkPrems(UserMenuDTO userMenuDTO) {
+        //如果不是超级管理员，则需要判断角色的权限是否超过自己的权限
+         AdminUserEntity userEntity = adminUserService.getById(userMenuDTO.getCreateUserId());
+        if (userEntity != null && userEntity.getUserType() != null && SystemConst.SUPER_ADMIN.equals(userEntity.getUserType())) {
+            return;
+        }
+        List<UserMenuEntity> userMenuEntityList = baseMapper.selectList(new LambdaQueryWrapper<UserMenuEntity>()
+                .eq(UserMenuEntity::getUserId, userMenuDTO.getCreateUserId()));
+        List<Long> menuIdList = userMenuEntityList.stream().map(UserMenuEntity::getMenuId).collect(Collectors.toList());
+        menuIdList = menuIdList.stream().distinct().toList();
+        //判断是否越权
+        if (!new HashSet<>(menuIdList).containsAll(userMenuDTO.getMenuIdList())) {
+            throw new ServiceException(ApiResponseCodeEnum.FAIL, "新增角色的权限，已超出你的权限范围");
+        }
+    }
     /**
      * 递归
      */

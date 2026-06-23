@@ -1,8 +1,10 @@
 package com.blog.controller;
 
 
+import com.blog.modules.entity.dto.AdminUserDTO;
 import com.blog.modules.entity.dto.LoginDTO;
 import com.blog.modules.entity.dto.RegisterDTO;
+import com.blog.modules.entity.query.AdminUserQuery;
 import com.blog.modules.entity.vo.LoginVO;
 import com.blog.modules.service.AdminUserService;
 import com.blog.response.RestResponse;
@@ -14,8 +16,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.web.bind.annotation.*;
-
 
 
 /**
@@ -119,5 +121,29 @@ public class AdminUserController {
         return RestResponse.success();
     }
 
+    /**
+     * 分页查询
+     *
+     * @param adminUserQuery
+     * @return
+     */
+    @PostMapping("pageList")
+    @RequiresPermissions("sysUser:pageList")
+    public RestResponse<?> pageList(@RequestBody AdminUserQuery adminUserQuery) {
+        return RestResponse.success(adminUserService.pageList(adminUserQuery));
+    }
+
+    /**
+     * 新增或修改用户
+     *
+     * @param adminUserDTO
+     * @return
+     */
+    @PostMapping("saveOrUpdateUser")
+    @RequiresPermissions("sysUser:saveOrUpdateUser")
+    public RestResponse<?> saveOrUpdateUser(@RequestBody AdminUserDTO adminUserDTO) {
+        adminUserService.saveOrUpdateUser(adminUserDTO);
+        return RestResponse.success();
+    }
 }
 

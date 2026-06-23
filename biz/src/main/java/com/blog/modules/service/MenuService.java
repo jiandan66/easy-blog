@@ -24,6 +24,14 @@ public interface MenuService extends IService<MenuEntity> {
     List<MenuVO> getMenuList();
 
     /**
+     * 获取用户菜单列表
+     *
+     * @param userId 用户Id
+     * @return List
+     */
+    List<MenuEntity> getUserMenuList(Long userId);
+
+    /**
      * 新增菜单
      * @param menuDTO
      */
@@ -34,4 +42,28 @@ public interface MenuService extends IService<MenuEntity> {
      * @param id
      */
     void deleteMenu(Long id);
+    /**
+     * 根据父菜单，查询子菜单
+     *
+     * @param parentId   父级菜单ID
+     * @param menuIdList menuIdList
+     * @return List
+     */
+    List<MenuEntity> queryListParentId(Long parentId, List<Long> menuIdList);
+
+    /**
+     * 根据父菜单，查询子菜单
+     *
+     * @param parentId 父级菜单ID
+     * @return List
+     */
+    List<MenuEntity> queryListParentId(Long parentId);
+
+    /**
+     * 查询按钮list
+     *
+     * @param menuIdList
+     * @return
+     */
+    List<MenuEntity> queryButtonList(List<Long> menuIdList);
 }

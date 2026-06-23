@@ -3,6 +3,7 @@ package com.blog.modules.service;
 import com.blog.modules.entity.MenuEntity;
 import com.blog.modules.entity.UserMenuEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.blog.modules.entity.dto.UserMenuDTO;
 
 import java.util.List;
 import java.util.Set;
@@ -56,5 +57,17 @@ public interface UserMenuService extends IService<UserMenuEntity> {
      * @return List
      */
     List<MenuEntity> getUserMenuList(Long userId);
+    /**
+     * 分配菜单
+     *
+     * @param userMenuDTO
+     */
+    void allotMenu(UserMenuDTO userMenuDTO);
 
+    /**
+     * 修改分配菜单
+     *
+     * @param userMenuDTO
+     */
+    void updateMenu(UserMenuDTO userMenuDTO);
 }

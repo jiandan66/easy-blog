@@ -7,12 +7,17 @@ import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.blog.modules.entity.AdminRecordEntity;
 import com.blog.modules.entity.AdminUserEntity;
 import com.blog.modules.entity.DictEntity;
 import com.blog.modules.entity.MenuEntity;
+import com.blog.modules.entity.dto.AdminUserDTO;
 import com.blog.modules.entity.dto.LoginDTO;
 import com.blog.modules.entity.dto.RegisterDTO;
+import com.blog.modules.entity.query.AdminUserQuery;
+import com.blog.modules.entity.vo.AdminUserVO;
 import com.blog.modules.entity.vo.LoginVO;
 import com.blog.modules.mapper.AdminUserMapper;
 import com.blog.modules.service.*;
@@ -25,6 +30,7 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.subject.Subject;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
@@ -274,6 +280,88 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         }
         if (!code.toUpperCase().equals(jedisUtil.get(RedisKey.IMG_CODE + uuid))) {
             throw new ServiceException("图像验证码错误");
+        }
+    }
+
+    @Override
+    public IPage<AdminUserVO> pageList(AdminUserQuery adminUserQuery) {
+        String userName = adminUserQuery.getUserName();
+        String email = adminUserQuery.getEmail();
+        Integer status = adminUserQuery.getStatus();
+        Page<AdminUserEntity> page = this.page(new Page<>(adminUserQuery.getCurrent(), adminUserQuery.getSize()),
+                new LambdaQueryWrapper<AdminUserEntity>()
+                        .like(StrUtil.isNotBlank(userName), AdminUserEntity::getUserName, userName)
+                        .like(StrUtil.isNotBlank(email), AdminUserEntity::getEmail, email)
+                        .eq(status != null, AdminUserEntity::getUserStatus, status)
+                        .orderByDesc(AdminUserEntity::getCreateTime));
+        return page.convert(item -> {
+            AdminUserVO adminUserVO = new AdminUserVO();
+            BeanUtils.copyProperties(item, adminUserVO);
+            adminUserVO.setId(String.valueOf(item.getId()));
+            return adminUserVO;
+        });
+    }
+
+    @Override
+    public void saveOrUpdateUser(AdminUserDTO adminUserDTO) {
+        String id = adminUserDTO.getId();
+        String userName = adminUserDTO.getUserName();
+        String email = adminUserDTO.getEmail();
+        String password = adminUserDTO.getPassword();
+        Integer userType = adminUserDTO.getUserType();
+        Integer userStatus = adminUserDTO.getUserStatus();
+        if (StrUtil.isNotBlank(id)) {
+            AdminUserEntity adminUserEntity = this.getById(id);
+            if (adminUserEntity == null) {
+                throw new ServiceException("用户不存在");
+            }
+            if (!adminUserEntity.getUserName().equals(userName)) {
+                long count = this.count(new LambdaQueryWrapper<AdminUserEntity>()
+                        .eq(AdminUserEntity::getUserName, userName));
+                if (count > 0) {
+                    throw new ServiceException("用户名已存在");
+                }
+            }
+            if (!adminUserEntity.getEmail().equals(email)) {
+                long count = this.count(new LambdaQueryWrapper<AdminUserEntity>()
+                        .eq(AdminUserEntity::getEmail, email));
+                if (count > 0) {
+                    throw new ServiceException("邮箱已存在");
+                }
+            }
+            adminUserEntity.setUserName(userName);
+            adminUserEntity.setEmail(email);
+            adminUserEntity.setUserType(userType);
+            adminUserEntity.setUserStatus(userStatus);
+            if (StrUtil.isNotBlank(password)) {
+                String randomString = RandomUtil.randomString(32);
+                String md5Pwd = SecureUtil.md5(password + randomString);
+                adminUserEntity.setSalt(randomString);
+                adminUserEntity.setPassWord(md5Pwd);
+            }
+            this.updateById(adminUserEntity);
+        } else {
+            long count = this.count(new LambdaQueryWrapper<AdminUserEntity>()
+                    .eq(AdminUserEntity::getUserName, userName));
+            if (count > 0) {
+                throw new ServiceException("用户名已存在");
+            }
+            count = this.count(new LambdaQueryWrapper<AdminUserEntity>()
+                    .eq(AdminUserEntity::getEmail, email));
+            if (count > 0) {
+                throw new ServiceException("邮箱已存在");
+            }
+            AdminUserEntity adminUserEntity = new AdminUserEntity();
+            adminUserEntity.setUserName(userName);
+            adminUserEntity.setEmail(email);
+            adminUserEntity.setUserType(userType);
+            adminUserEntity.setUserStatus(userStatus);
+            String randomString = RandomUtil.randomString(32);
+            String md5Pwd = SecureUtil.md5(password + randomString);
+            adminUserEntity.setSalt(randomString);
+            adminUserEntity.setPassWord(md5Pwd);
+            adminUserEntity.setCreateTime(LocalDateTime.now());
+            this.save(adminUserEntity);
         }
     }
 }

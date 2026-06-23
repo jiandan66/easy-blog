@@ -4,20 +4,29 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.blog.enums.MenuTypeEnum;
 import com.blog.exception.ServiceException;
+import com.blog.modules.entity.AdminUserEntity;
 import com.blog.modules.entity.MenuEntity;
+import com.blog.modules.entity.UserMenuEntity;
 import com.blog.modules.entity.dto.MenuDTO;
 import com.blog.modules.entity.vo.MenuVO;
 import com.blog.modules.mapper.MenuMapper;
+import com.blog.modules.service.AdminUserService;
 import com.blog.modules.service.MenuService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.blog.modules.service.UserMenuService;
 import com.blog.utils.Const;
+import com.blog.utils.SystemConst;
+import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -30,6 +39,14 @@ import java.util.stream.Collectors;
  */
 @Service
 public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuEntity> implements MenuService {
+
+    @Resource
+    private AdminUserService adminUserService;
+
+    @Resource
+    private UserMenuService userMenuService;
+    @Autowired
+    private MenuService menuService;
 
 
     @Override
@@ -95,6 +112,29 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuEntity> impleme
     }
 
     @Override
+    public List<MenuEntity> getUserMenuList(Long userId) {
+        AdminUserEntity userEntity = adminUserService.getById(userId);
+        if (userEntity == null) {
+            throw new ServiceException("用户不存在");
+        }
+        //系统管理员，拥有最高权限
+        if (userEntity.getUserType() != null && SystemConst.SUPER_ADMIN.equals(userEntity.getUserType())) {
+            return getAllMenuList(null, null, userEntity.getUserType());
+        }
+        List<UserMenuEntity> menuEntityList = userMenuService.lambdaQuery().eq(UserMenuEntity::getUserId, userId).list();
+        List<Long> menuIdList = menuEntityList.stream().map(UserMenuEntity::getMenuId).collect(Collectors.toList());
+        List<Long> buttonIdList = null;
+        if (!menuIdList.isEmpty()) {
+            List<MenuEntity> menuEntities = menuService.lambdaQuery().in(MenuEntity::getId, menuIdList).eq(MenuEntity::getType, SystemConst.MenuType.BUTTON.getValue()).list();
+            if (!menuIdList.isEmpty()) {
+                buttonIdList = menuEntities.stream().map(MenuEntity::getId).collect(Collectors.toList());
+            }
+        }
+
+        return getAllMenuList(menuIdList, buttonIdList, userEntity.getUserType());
+    }
+
+    @Override
     public void saveOrUpdateMenu(MenuDTO menuDTO) {
         validateMenu(menuDTO);
     }
@@ -114,6 +154,37 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuEntity> impleme
         } else {
             this.removeById(id);
         }
+    }
+
+    @Override
+    public List<MenuEntity> queryListParentId(Long parentId, List<Long> menuIdList) {
+        List<MenuEntity> menuList = queryListParentId(parentId);
+        if (menuIdList == null) {
+            return menuList;
+        }
+        List<MenuEntity> userMenuList = new ArrayList<>();
+        for (MenuEntity menu : menuList) {
+            if (menuIdList.contains(menu.getId())) {
+                userMenuList.add(menu);
+            }
+        }
+        return userMenuList;
+    }
+
+    @Override
+    public List<MenuEntity> queryListParentId(Long parentId) {
+        return baseMapper.selectList(new LambdaQueryWrapper<MenuEntity>().eq(MenuEntity::getParentId, parentId).orderByAsc(MenuEntity::getSort));
+    }
+
+
+    @Override
+    public List<MenuEntity> queryButtonList(List<Long> menuIdList) {
+        if (menuIdList == null) {
+            return null;
+        }
+        return baseMapper.selectList(new LambdaQueryWrapper<MenuEntity>()
+                .in(MenuEntity::getParentId, menuIdList)
+                .eq(MenuEntity::getType, SystemConst.MenuType.BUTTON.getValue()));
     }
 
 
@@ -176,6 +247,54 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuEntity> impleme
                 throw new ServiceException(errorMessage);
             }
         }
+    }
+
+    /**
+     * 获取所有菜单列表
+     */
+    private List<MenuEntity> getAllMenuList(List<Long> menuIdList, List<Long> buttonIdList, Integer type) {
+        //查询根菜单列表
+        List<MenuEntity> menuList = queryListParentId(0L, menuIdList);
+        //递归获取子菜单
+        getMenuTreeList(menuList, menuIdList, buttonIdList, type);
+
+        return menuList;
+    }
+
+    /**
+     * 递归
+     */
+    private List<MenuEntity> getMenuTreeList(List<MenuEntity> menuList, List<Long> menuIdList, List<Long> buttonIdList, Integer type) {
+        List<MenuEntity> subMenuList = new ArrayList<>();
+        List<Long> integerList = menuList.stream().map(MenuEntity::getId).collect(Collectors.toList());
+        for (MenuEntity entity : menuList) {
+            //目录
+            if (entity.getType() == SystemConst.MenuType.CATALOG.getValue()) {
+                entity.setList(getMenuTreeList(queryListParentId(entity.getId(), menuIdList), menuIdList, buttonIdList, type));
+            }
+            if (entity.getType() == SystemConst.MenuType.MENU.getValue()) {
+                List<MenuEntity> menuEntities = queryButtonList(integerList);
+                List<Object> list = new ArrayList<>();
+                for (MenuEntity menuEntity : menuEntities) {
+                    if (type.equals(SystemConst.SUPER_ADMIN)) {
+                        Long parentId = menuEntity.getParentId();
+                        if (Objects.equals(parentId, entity.getId())) {
+                            list.add(menuEntities);
+                            break;
+                        }
+                    } else {
+                        if (buttonIdList.contains(menuEntity.getId())) {
+                            list.add(menuEntity);
+                        }
+                    }
+
+                }
+                entity.setButtonList(list);
+            }
+            subMenuList.add(entity);
+        }
+
+        return subMenuList;
     }
 
 }
